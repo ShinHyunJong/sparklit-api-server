@@ -22,6 +22,7 @@ import { formatTimeValue } from 'src/helpers/time.helper';
 import { assertAudioMime, assertImageMime } from 'src/helpers/mime.helper';
 import { compressOriginal } from 'src/helpers/image.helper';
 import { getEffectivePlanFeatures, PLAN_FEATURES } from 'src/constants/planFeatures';
+import { filterPlaces, overlayShared } from './sub/sub.helper';
 
 @Injectable()
 export class InvitationService {
@@ -160,16 +161,32 @@ export class InvitationService {
   }
 
   private async assertNotLocked(uniqueId: string) {
-    const inv = await this.prismaService.invitation.findUnique({
+    const lockInclude = {
+      placeList: { include: { timeList: true } },
+      photoList: true,
+      _count: { select: { invitationRSVP: true } },
+    } as const;
+    const row = await this.prismaService.invitation.findUnique({
       where: { uniqueId },
       include: {
-        placeList: { include: { timeList: true } },
-        photoList: true,
-        _count: { select: { invitationRSVP: true } },
+        ...lockInclude,
         user: { select: { isAdmin: true } },
+        asSub: { include: { invitation: { include: lockInclude } } },
       },
     });
-    if (!inv || inv.user?.isAdmin) return;
+    if (!row || row.user?.isAdmin) return;
+    // A Sub follows its original: locked when the original is, and editable
+    // only while the original is still PAID + PREMIUM.
+    const parent = row.asSub?.invitation;
+    if (
+      parent &&
+      !(parent.billingStatus === 'PAID' && parent.currentPlanCode === 'PREMIUM')
+    ) {
+      throw new BadRequestException(
+        'Upgrade to PREMIUM to edit this invitation.',
+      );
+    }
+    const inv = parent ?? row;
     if (this.isInvitationEditLocked(inv)) {
       throw new BadRequestException(
         'This invitation is locked and can no longer be edited.',
@@ -340,41 +357,70 @@ export class InvitationService {
         _count: {
           select: {
             invitationRSVP: true,
+            subList: true,
+          },
+        },
+        asSub: {
+          include: {
+            invitation: {
+              include: {
+                placeList: { include: { place: true, timeList: true } },
+                photoList: { select: { id: true } },
+                _count: { select: { invitationRSVP: true } },
+              },
+            },
           },
         },
       },
     });
     if (!invitation) return null;
+    const { user, InvitationDressColor, asSub, ...own } = invitation;
+    // A Sub shows the wedding facts of its original (see sub.helper).
+    const parent = asSub?.invitation;
+    const source = parent ?? invitation;
     const timezone =
-      invitation.timezone ?? getTimezoneByCountry(invitation.user?.country);
+      source.timezone ?? getTimezoneByCountry(user?.country);
 
-    if (!invitation.timezone && timezone !== 'UTC') {
+    if (!parent && !invitation.timezone && timezone !== 'UTC') {
       await this.prismaService.invitation.update({
         where: { uniqueId },
         data: { timezone },
       });
     }
 
-    const { user, InvitationDressColor, ...rest } = invitation;
-    const placeList = rest.placeList?.map((place) => ({
+    const rest = parent ? overlayShared(own, parent) : own;
+    const formattedPlaces = source.placeList?.map((place) => ({
       ...place,
       timeList: place.timeList?.map((timeItem) => ({
         ...timeItem,
         time: formatTimeValue(timeItem.time),
       })),
     }));
+    const placeList = asSub
+      ? filterPlaces(
+          formattedPlaces ?? [],
+          asSub.hiddenPlaceIds,
+          asSub.hiddenPlaceTimeIds,
+        )
+      : formattedPlaces;
     const planFeatures = getEffectivePlanFeatures(
-      rest.billingStatus,
-      rest.currentPlanCode,
+      source.billingStatus,
+      source.currentPlanCode,
     );
+    const { _count, ...body } = rest;
     return {
-      ...rest,
+      ...body,
+      _count,
       placeList,
       dressCodeColorList: InvitationDressColor ?? [],
-      rsvpResponseCount: invitation._count?.invitationRSVP ?? 0,
+      rsvpResponseCount: source._count?.invitationRSVP ?? 0,
       timezone,
       planFeatures,
-      isEditLocked: user?.isAdmin ? false : this.isInvitationEditLocked(invitation),
+      isEditLocked: user?.isAdmin ? false : this.isInvitationEditLocked(source),
+      sub: asSub
+        ? { id: asSub.id, title: asSub.title, parentUniqueId: parent.uniqueId }
+        : null,
+      subCount: asSub ? 0 : (invitation._count?.subList ?? 0),
     };
   }
 
