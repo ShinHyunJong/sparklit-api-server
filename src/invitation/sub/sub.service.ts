@@ -96,7 +96,7 @@ export class SubService {
   private async findOwnedSub(subId: number, userId: number) {
     const sub = await this.prismaService.invitationSub.findUnique({
       where: { id: subId },
-      include: { invitation: { select: { userId: true } } },
+      include: { invitation: { select: { userId: true, isPublic: true } } },
     });
     if (!sub) throw new NotFoundException('Group invitation not found');
     if (sub.invitation.userId !== userId) {
@@ -249,6 +249,18 @@ export class SubService {
   /** Deletes the Sub and its content; its RSVPs stay (subId → null, subTitle kept). */
   async remove(subId: number, userId: number) {
     const sub = await this.findOwnedSub(subId, userId);
+    // With Public off, group invitation links are the only way in; keep at
+    // least one so the wedding never ends up with every link closed.
+    if (sub.invitation.isPublic === false) {
+      const remaining = await this.prismaService.invitationSub.count({
+        where: { invitationId: sub.invitationId },
+      });
+      if (remaining <= 1) {
+        throw new BadRequestException(
+          'Turn Public on before deleting your last group invitation.',
+        );
+      }
+    }
     await this.invitationService.removeInvitationWithFiles(
       sub.contentInvitationId,
     );

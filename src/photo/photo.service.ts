@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { BILLING_SELECT, weddingBilling } from 'src/invitation/sub/sub.helper';
 import { getEffectivePlanFeatures } from 'src/constants/planFeatures';
 import { CreatePhotoDto } from './dto/photo.dto';
 import { UploadingImage } from 'src/types/client.type';
@@ -68,12 +69,17 @@ export class PhotoService {
 
     const invitation = await this.prismaService.invitation.findUnique({
       where: { uniqueId: invitationId },
-      select: { billingStatus: true, currentPlanCode: true },
+      select: {
+        ...BILLING_SELECT,
+        asSub: { select: { invitation: { select: BILLING_SELECT } } },
+      },
     });
     if (invitation) {
+      // A group invitation (Sub) uses its wedding's plan.
+      const billing = weddingBilling(invitation);
       const planFeatures = getEffectivePlanFeatures(
-        invitation.billingStatus,
-        invitation.currentPlanCode,
+        billing.billingStatus,
+        billing.currentPlanCode,
       );
       const existingCount = await this.prismaService.invitationPhoto.count({
         where: { invitationId },

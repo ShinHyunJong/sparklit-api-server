@@ -119,3 +119,21 @@ export async function assertNotSub(
     );
   }
 }
+
+type Billing = { billingStatus: string | null; currentPlanCode: string | null };
+
+/**
+ * Billing that decides plan features for a row: the original's for a Sub
+ * (whose own billing columns stay at their defaults), the row's own otherwise.
+ * Select `asSub: { select: { invitation: { select: BILLING_SELECT } } }`.
+ */
+export function weddingBilling(
+  row: Billing & { asSub?: { invitation: Billing } | null },
+): Billing {
+  return row.asSub?.invitation ?? row;
+}
+
+export const BILLING_SELECT = {
+  billingStatus: true,
+  currentPlanCode: true,
+} as const;

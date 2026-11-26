@@ -260,6 +260,7 @@ export class AdminService {
           phone: true,
           createdAt: true,
           invitationList: {
+            where: NOT_SUB,
             select: {
               id: true,
               uniqueId: true,
@@ -430,17 +431,28 @@ export class AdminService {
     });
   }
 
-  async deleteInvitationByAdmin(invitationId: number) {
+  async deleteInvitationByAdmin(
+    invitationId: number,
+  ): Promise<{ deleted: number; s3KeysDeleted: number }> {
     const invitation = await this.prismaService.invitation.findUnique({
       where: { id: invitationId },
       include: {
         photoList: true,
         invitationCoverPhotoList: true,
+        subList: { select: { contentInvitationId: true } },
       },
     });
 
     if (!invitation) {
       throw new NotFoundException('Invitation not found.');
+    }
+
+    // Group invitations' content rows aren't cascaded by the database; delete
+    // them (and their files) first so they never surface as invitations.
+    let subKeysDeleted = 0;
+    for (const sub of invitation.subList ?? []) {
+      const result = await this.deleteInvitationByAdmin(sub.contentInvitationId);
+      subKeysDeleted += result.s3KeysDeleted;
     }
 
     const rawKeys = [
@@ -467,14 +479,19 @@ export class AdminService {
       where: { id: invitation.id },
     });
 
-    return { deleted: 1, s3KeysDeleted: keysToDelete.length };
+    return {
+      deleted: 1,
+      s3KeysDeleted: keysToDelete.length + subKeysDeleted,
+    };
   }
 
   async deleteUserByAdmin(userId: number) {
     const user = await this.prismaService.user.findUnique({
       where: { id: userId },
       include: {
+        // Originals only: deleting one also deletes its group invitations.
         invitationList: {
+          where: NOT_SUB,
           select: { id: true },
         },
       },

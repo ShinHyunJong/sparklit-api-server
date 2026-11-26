@@ -24,9 +24,11 @@ import { compressOriginal } from 'src/helpers/image.helper';
 import { getEffectivePlanFeatures, PLAN_FEATURES } from 'src/constants/planFeatures';
 import {
   assertNotSub,
+  BILLING_SELECT,
   filterPlaces,
   NOT_SUB,
   overlayShared,
+  weddingBilling,
 } from './sub/sub.helper';
 
 export const DEFAULT_WISHLIST_TEXT =
@@ -826,10 +828,17 @@ export class InvitationService {
     assertAudioMime(file.mimeType);
     const prevInvitationMusic = await this.prismaService.invitation.findUnique({
       where: { uniqueId },
+      include: {
+        asSub: { select: { invitation: { select: BILLING_SELECT } } },
+      },
     });
+    // A group invitation (Sub) uses its wedding's plan.
+    const billing = prevInvitationMusic
+      ? weddingBilling(prevInvitationMusic)
+      : null;
     const planFeatures = getEffectivePlanFeatures(
-      prevInvitationMusic?.billingStatus,
-      prevInvitationMusic?.currentPlanCode,
+      billing?.billingStatus,
+      billing?.currentPlanCode,
     );
     if (!planFeatures.allowCustomMusic) {
       throw new BadRequestException(
