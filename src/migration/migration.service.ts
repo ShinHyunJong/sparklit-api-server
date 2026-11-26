@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { lastValueFrom } from 'rxjs';
 import { GOOGLE_PLACES_API_KEY } from 'src/constants';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { NOT_SUB } from 'src/invitation/sub/sub.helper';
 
 type GooglePlaceDetailsResponse = {
   status: string;
@@ -153,7 +154,7 @@ export class MigrationService {
     limit,
   }: CreateFakePaidInvitationOrderParams) {
     const invitationList = await this.prismaService.invitation.findMany({
-      where: { userId: { not: null } },
+      where: { userId: { not: null }, ...NOT_SUB },
       select: {
         id: true,
         userId: true,

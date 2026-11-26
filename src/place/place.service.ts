@@ -4,6 +4,7 @@ import { HttpService } from '@nestjs/axios';
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { lastValueFrom } from 'rxjs';
 import { GOOGLE_PLACES_API_KEY } from 'src/constants';
+import { assertNotSub } from 'src/invitation/sub/sub.helper';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { PlaceDto } from './dto/place.dto';
 import { buildTimeDate, normalizeTimeString } from 'src/helpers/time.helper';
@@ -28,6 +29,8 @@ export class PlacesService {
   }
 
   async postPlace(invitationUid: string, body: PlaceDto) {
+    // Places belong to the wedding (the original); a Sub only hides them.
+    await assertNotSub(this.prismaService, invitationUid);
     const invitation = await this.prismaService.invitation.findUnique({
       where: { uniqueId: invitationUid },
     });

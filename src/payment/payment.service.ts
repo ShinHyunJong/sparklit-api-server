@@ -18,6 +18,7 @@ import {
   PAYMONGO_WEBHOOK_SECRET,
 } from 'src/constants';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { NOT_SUB } from 'src/invitation/sub/sub.helper';
 import { postSlackPaymentWebhookMessage } from 'src/utils/slack.util';
 
 import { PlanCode } from './dto/create-checkout.dto';
@@ -416,6 +417,7 @@ export class PaymentService {
       where: {
         id: invitationId,
         userId,
+        ...NOT_SUB,
       },
       select: {
         id: true,
@@ -680,7 +682,7 @@ export class PaymentService {
 
   async getUpgradeInfo(userId: number, invitationId: number) {
     const invitation = await this.prismaService.invitation.findFirst({
-      where: { id: invitationId, userId },
+      where: { id: invitationId, userId, ...NOT_SUB },
       select: {
         billingStatus: true,
         currentPlanCode: true,
@@ -731,7 +733,7 @@ export class PaymentService {
     }
 
     const invitation = await this.prismaService.invitation.findFirst({
-      where: { id: invitationId, userId },
+      where: { id: invitationId, userId, ...NOT_SUB },
       select: {
         id: true,
         billingStatus: true,

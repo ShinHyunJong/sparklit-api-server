@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import dayjs from 'dayjs';
 import { HASH_KEY } from 'src/constants';
 import { deleteFromS3 } from 'src/helpers/s3.helper';
+import { NOT_SUB } from 'src/invitation/sub/sub.helper';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
@@ -36,6 +37,7 @@ export class AdminService {
       this.prismaService.invitation.count({
         where: {
           user: { OR: [{ isAdmin: { not: true } }, { isAdmin: null }] },
+          ...NOT_SUB,
         },
       }),
       this.prismaService.invitationPlace.count({
@@ -50,6 +52,7 @@ export class AdminService {
           Invitation: {
             is: {
               user: { OR: [{ isAdmin: { not: true } }, { isAdmin: null }] },
+              ...NOT_SUB,
             },
           },
         },
@@ -75,7 +78,9 @@ export class AdminService {
     // "Upcoming only": weddings dated today-or-later, soonest first.
     const startOfToday = dayjs().startOf('day').toDate();
     const invitationList = await this.prismaService.invitation.findMany({
-      where: upcomingOnly ? { date: { gte: startOfToday } } : undefined,
+      where: upcomingOnly
+        ? { date: { gte: startOfToday }, ...NOT_SUB }
+        : NOT_SUB,
       orderBy: upcomingOnly
         ? [{ date: 'asc' }, { id: 'asc' }]
         : [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -267,7 +272,7 @@ export class AdminService {
         orderBy: { createdAt: 'desc' },
       }),
       this.prismaService.invitation.count({
-        where: { user: nonAdminFilter },
+        where: { user: nonAdminFilter, ...NOT_SUB },
       }),
       this.prismaService.invitationOrder.count({
         where: {
@@ -324,6 +329,7 @@ export class AdminService {
       where: {
         billingStatus: 'TRIAL',
         user: { OR: [{ isAdmin: { not: true } }, { isAdmin: null }] },
+        ...NOT_SUB,
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       select: {
@@ -373,6 +379,7 @@ export class AdminService {
 
   async getAllInvitationsForManagement() {
     const invitations = await this.prismaService.invitation.findMany({
+      where: NOT_SUB,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       select: {
         id: true,
@@ -680,6 +687,7 @@ export class AdminService {
       where: {
         billingStatus: 'PAID',
         user: { OR: [{ isAdmin: { not: true } }, { isAdmin: null }] },
+        ...NOT_SUB,
       },
       select: {
         templateNo: true,

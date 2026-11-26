@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { assertNotSub } from './sub/sub.helper';
 
 @Injectable()
 export class GuestGroupService {
@@ -38,6 +39,7 @@ export class GuestGroupService {
     },
   ) {
     await this.assertOwnership(uniqueId, userId);
+    await assertNotSub(this.prismaService, uniqueId);
 
     const turningPublicOff = data.isPublic === false;
     const turningPrivateOff = data.isPasswordProtected === false;
@@ -50,9 +52,11 @@ export class GuestGroupService {
     const { count } = await this.prismaService.invitation.updateMany({
       where: {
         uniqueId,
+        // Public may go off while Private is on or a group invitation (Sub)
+        // still gives guests a way in.
         ...(turningPublicOff &&
           data.isPasswordProtected === undefined && {
-            isPasswordProtected: true,
+            OR: [{ isPasswordProtected: true }, { subList: { some: {} } }],
           }),
         ...(turningPrivateOff &&
           data.isPublic === undefined && { isPublic: true }),

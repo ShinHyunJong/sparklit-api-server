@@ -22,7 +22,12 @@ import { formatTimeValue } from 'src/helpers/time.helper';
 import { assertAudioMime, assertImageMime } from 'src/helpers/mime.helper';
 import { compressOriginal } from 'src/helpers/image.helper';
 import { getEffectivePlanFeatures, PLAN_FEATURES } from 'src/constants/planFeatures';
-import { filterPlaces, overlayShared } from './sub/sub.helper';
+import {
+  assertNotSub,
+  filterPlaces,
+  NOT_SUB,
+  overlayShared,
+} from './sub/sub.helper';
 
 @Injectable()
 export class InvitationService {
@@ -272,7 +277,7 @@ export class InvitationService {
 
   async findAll(userId: number) {
     const invitationList = await this.prismaService.invitation.findMany({
-      where: { userId },
+      where: { userId, ...NOT_SUB },
       include: {
         placeList: { include: { timeList: { select: { id: true, time: true } } } },
         photoList: { select: { id: true } },
@@ -468,6 +473,7 @@ export class InvitationService {
     updateInvitationDto: UpdateInvitationDto,
   ) {
     await this.assertInvitationOwnership(uniqueId, userId);
+    await assertNotSub(this.prismaService, uniqueId);
     await this.assertNotLocked(uniqueId);
     const invitation = await this.prismaService.invitation.findUnique({
       where: { uniqueId },

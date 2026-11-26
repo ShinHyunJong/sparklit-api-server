@@ -37,13 +37,25 @@ describe('GuestGroupService.updateGuestSettings — public/private switches', ()
     expect(fakePrisma.invitation.updateMany).not.toHaveBeenCalled();
   });
 
-  it('turning Public off only succeeds while Private is on', async () => {
+  it('turning Public off only succeeds while Private is on or a Sub exists', async () => {
     await service.updateGuestSettings('uid-1', 42, { isPublic: false });
 
     expect(fakePrisma.invitation.updateMany).toHaveBeenCalledWith({
-      where: { uniqueId: 'uid-1', isPasswordProtected: true },
+      where: {
+        uniqueId: 'uid-1',
+        OR: [{ isPasswordProtected: true }, { subList: { some: {} } }],
+      },
       data: { isPublic: false },
     });
+  });
+
+  it('refuses guest settings through a Sub uid', async () => {
+    fakePrisma.invitation.findUnique.mockResolvedValueOnce({ asSub: { id: 5 } });
+
+    await expect(
+      service.updateGuestSettings('sub-uid', 42, { isPublic: false }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(fakePrisma.invitation.updateMany).not.toHaveBeenCalled();
   });
 
   it('turning Private off only succeeds while Public is on', async () => {
