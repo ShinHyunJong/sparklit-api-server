@@ -283,16 +283,31 @@ export class InvitationService {
     const invitationList = await this.prismaService.invitation.findMany({
       where: { userId, ...NOT_SUB },
       include: {
-        placeList: { include: { timeList: { select: { id: true, time: true } } } },
+        placeList: {
+          select: {
+            id: true,
+            place: { select: { name: true } },
+            timeList: { select: { id: true, time: true, name: true } },
+          },
+        },
         photoList: { select: { id: true } },
-        _count: { select: { invitationRSVP: true } },
+        _count: { select: { invitationRSVP: true, subList: true } },
         user: { select: { isAdmin: true } },
       },
     });
+    // Each original is a wedding card in the studio: it lists its group
+    // invitations (Subs), so it carries the plan, response count and venues.
     return invitationList.map((inv) => {
       const { placeList, photoList, _count, user, ...rest } = inv;
       return {
         ...rest,
+        placeList,
+        planFeatures: getEffectivePlanFeatures(
+          inv.billingStatus,
+          inv.currentPlanCode,
+        ),
+        rsvpResponseCount: _count?.invitationRSVP ?? 0,
+        subCount: _count?.subList ?? 0,
         isEditLocked: user?.isAdmin ? false : this.isInvitationEditLocked(inv),
       };
     });

@@ -70,3 +70,39 @@ describe('Sub rows stay out of wedding-level paths', () => {
     );
   });
 });
+
+// The studio list shows each wedding with its group invitations, so each
+// original carries what the card needs: plan, response count and venues.
+describe('findAll — studio wedding cards', () => {
+  it('returns plan features, response count and named venues', async () => {
+    const prisma = {
+      invitation: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            id: 1,
+            uniqueId: 'orig',
+            billingStatus: 'PAID',
+            currentPlanCode: 'PREMIUM',
+            date: null,
+            user: { isAdmin: false },
+            photoList: [],
+            placeList: [
+              { id: 7, place: { name: 'Church' }, timeList: [{ id: 70, time: null, name: 'Ceremony' }] },
+            ],
+            _count: { invitationRSVP: 4, subList: 2 },
+          },
+        ]),
+      },
+    };
+    const service = new InvitationService(prisma as any);
+
+    const [card]: any[] = await service.findAll(42);
+
+    expect(card.planFeatures.maxSubs).toBe(-1);
+    expect(card.rsvpResponseCount).toBe(4);
+    expect(card.subCount).toBe(2);
+    expect(card.placeList).toEqual([
+      { id: 7, place: { name: 'Church' }, timeList: [{ id: 70, time: null, name: 'Ceremony' }] },
+    ]);
+  });
+});
