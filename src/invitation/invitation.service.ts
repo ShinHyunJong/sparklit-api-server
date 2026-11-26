@@ -1064,11 +1064,31 @@ export class InvitationService {
         _count: {
           select: { invitationRSVP: true },
         },
+        asSub: {
+          select: {
+            id: true,
+            title: true,
+            invitation: {
+              select: {
+                id: true,
+                uniqueId: true,
+                billingStatus: true,
+                groomFirstName: true,
+                brideFirstName: true,
+                _count: { select: { invitationRSVP: true } },
+              },
+            },
+          },
+        },
       },
     });
 
-    if (invitation.billingStatus !== 'PAID') {
-      const currentCount = invitation._count?.invitationRSVP ?? 0;
+    // RSVPs through a Sub link belong to the wedding (the original).
+    const sub = invitation.asSub;
+    const wedding = sub?.invitation ?? invitation;
+
+    if (wedding.billingStatus !== 'PAID') {
+      const currentCount = wedding._count?.invitationRSVP ?? 0;
       if (currentCount >= 5) {
         throw new BadRequestException(
           'RSVP limit reached. Upgrade your plan to receive more responses.',
@@ -1078,7 +1098,9 @@ export class InvitationService {
 
     await this.prismaService.invitationRSVP.create({
       data: {
-        invitationId: invitation.id,
+        invitationId: wedding.id,
+        subId: sub?.id ?? null,
+        subTitle: sub?.title ?? null,
         guestGroupId: body.guestGroupId ?? null,
         name: body.name,
         email: body.email,
@@ -1103,55 +1125,47 @@ export class InvitationService {
       }).catch(() => {}); // best effort
     }
 
-    const name = `${invitation.groomFirstName} & ${invitation.brideFirstName}`;
+    const name = `${wedding.groomFirstName} & ${wedding.brideFirstName}`;
     const result = await postRSVPmail(invitation.user.email, name, {
       attendanceStatus: body.attending ? 'Attending' : 'Not Attending',
       guestName: body.name,
       guestEmail: body.email,
       guestPhone: body.phone,
       submittedAt: dayjs().format('YYYY-MM-DD HH:mm (Z)'),
-      rsvpDashboardUrl: `https://sparklit.co/rsvp?uid=${uniqueId}`,
+      rsvpDashboardUrl: `https://sparklit.co/rsvp?uid=${wedding.uniqueId}`,
     });
     return result;
   }
 
   async getRSVPlist(uniqueId: string, userId: number) {
-    const invitation = await this.prismaService.invitation.findFirst({
-      where: {
-        uniqueId,
-        userId,
-      },
-      select: {
-        id: true,
-      },
-    });
-
-    if (!invitation) {
-      throw new NotFoundException('Invitation not found.');
-    }
+    const invitation = await this.findOwnedWedding(uniqueId, userId);
 
     const result = await this.prismaService.invitationRSVP.findMany({
       where: {
         invitationId: invitation.id,
       },
+      include: { sub: { select: { title: true } } },
     });
-    return result.map((item) => this.withGuestNameList(item));
+    // Current Sub title first; the stored snapshot once the Sub is deleted.
+    return result.map(({ sub, ...item }) =>
+      this.withGuestNameList({ ...item, subTitle: sub?.title ?? item.subTitle }),
+    );
+  }
+
+  /** The wedding (original) a uid belongs to, owned by userId. */
+  private async findOwnedWedding(uniqueId: string, userId: number) {
+    const row = await this.prismaService.invitation.findFirst({
+      where: { uniqueId, userId },
+      select: { id: true, asSub: { select: { invitationId: true } } },
+    });
+    if (!row) {
+      throw new NotFoundException('Invitation not found.');
+    }
+    return { id: row.asSub?.invitationId ?? row.id };
   }
 
   async deleteRSVP(uniqueId: string, rsvpId: number, userId: number) {
-    const invitation = await this.prismaService.invitation.findFirst({
-      where: {
-        uniqueId,
-        userId,
-      },
-      select: {
-        id: true,
-      },
-    });
-
-    if (!invitation) {
-      throw new NotFoundException('Invitation not found.');
-    }
+    const invitation = await this.findOwnedWedding(uniqueId, userId);
 
     const result = await this.prismaService.invitationRSVP.deleteMany({
       where: {
@@ -1173,19 +1187,7 @@ export class InvitationService {
     userId: number,
     body: UpdateRsvpDto,
   ) {
-    const invitation = await this.prismaService.invitation.findFirst({
-      where: {
-        uniqueId,
-        userId,
-      },
-      select: {
-        id: true,
-      },
-    });
-
-    if (!invitation) {
-      throw new NotFoundException('Invitation not found.');
-    }
+    const invitation = await this.findOwnedWedding(uniqueId, userId);
 
     const updateData = {
       name: body.name,
