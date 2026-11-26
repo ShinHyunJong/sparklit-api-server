@@ -25,10 +25,15 @@ export type SubSummary = {
   hiddenPlaceTimeIds: number[];
   rsvpCount: number;
   createdAt: Date;
+  /** Private = the link asks for `password` first. Owner-only data. */
+  isPrivate: boolean;
+  password: string | null;
 };
 
 const SUMMARY_INCLUDE = {
-  contentInvitation: { select: { uniqueId: true } },
+  contentInvitation: {
+    select: { uniqueId: true, isPasswordProtected: true, universalPassword: true },
+  },
   _count: { select: { rsvpList: true } },
 } as const;
 
@@ -67,7 +72,11 @@ export class SubService {
     hiddenPlaceIds: unknown;
     hiddenPlaceTimeIds: unknown;
     createdAt: Date;
-    contentInvitation: { uniqueId: string | null };
+    contentInvitation: {
+      uniqueId: string | null;
+      isPasswordProtected?: boolean | null;
+      universalPassword?: string | null;
+    };
     _count: { rsvpList: number };
   }): SubSummary {
     return {
@@ -79,6 +88,8 @@ export class SubService {
       hiddenPlaceTimeIds: ids(row.hiddenPlaceTimeIds),
       rsvpCount: row._count.rsvpList,
       createdAt: row.createdAt,
+      isPrivate: row.contentInvitation.isPasswordProtected === true,
+      password: row.contentInvitation.universalPassword ?? null,
     };
   }
 
@@ -90,6 +101,27 @@ export class SubService {
       );
     }
     return trimmed;
+  }
+
+  /**
+   * Columns on the Sub's own invitation row that hold its access: Private is
+   * the shared-password ("common") gate of that one link.
+   */
+  private accessColumns(isPrivate: boolean, password?: string) {
+    if (!isPrivate) {
+      return { isPasswordProtected: false, universalPassword: null };
+    }
+    const trimmed = (password ?? '').trim();
+    if (!trimmed) {
+      throw new BadRequestException(
+        'Set a password for a private invitation.',
+      );
+    }
+    return {
+      isPasswordProtected: true,
+      universalPassword: trimmed,
+      accessMode: 'common',
+    };
   }
 
   /** The Sub's owner check; returns the Sub row. */
@@ -157,6 +189,7 @@ export class SubService {
       );
     }
     const title = this.normalizeTitle(dto.title);
+    const access = this.accessColumns(dto.isPrivate === true, dto.password);
     const isPremium =
       parent.billingStatus === 'PAID' && parent.currentPlanCode === 'PREMIUM';
     if (!isPremium && !parent.user?.isAdmin) {
@@ -194,6 +227,7 @@ export class SubService {
               musicKey: mapKey(parent.musicKey),
               musicFileKey: mapKey(parent.musicFileKey),
             }),
+            ...access,
             uniqueId: newUid,
             userId: parent.userId,
             onboardingCompletedAt: new Date(),
@@ -216,7 +250,11 @@ export class SubService {
           include: SUMMARY_INCLUDE,
         });
       });
-      return this.toSummary(created);
+      return {
+        ...this.toSummary(created),
+        isPrivate: access.isPasswordProtected,
+        password: access.universalPassword,
+      };
     } catch (error) {
       await this.deleteKeys([...keyMap.values()]);
       throw error;
@@ -229,6 +267,14 @@ export class SubService {
     dto: UpdateSubDto,
   ): Promise<SubSummary> {
     await this.findOwnedSub(subId, userId);
+    // Access: switching to Private needs a password; a password alone just
+    // replaces the current one.
+    const access =
+      dto.isPrivate !== undefined
+        ? this.accessColumns(dto.isPrivate, dto.password)
+        : dto.password !== undefined
+          ? { universalPassword: this.accessColumns(true, dto.password).universalPassword }
+          : null;
     const updated = await this.prismaService.invitationSub.update({
       where: { id: subId },
       data: {
@@ -240,6 +286,7 @@ export class SubService {
         ...(dto.hiddenPlaceTimeIds !== undefined && {
           hiddenPlaceTimeIds: dto.hiddenPlaceTimeIds,
         }),
+        ...(access && { contentInvitation: { update: access } }),
       },
       include: SUMMARY_INCLUDE,
     });

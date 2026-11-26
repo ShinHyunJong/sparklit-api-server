@@ -31,6 +31,8 @@ describe('InvitationService — reading a Sub', () => {
     groomFirstName: 'stale',
     brideFirstName: 'stale',
     greetingTitle: 'Hello friends',
+    isPasswordProtected: true,
+    universalPassword: 'secret',
     billingStatus: 'TRIAL',
     currentPlanCode: null,
     watermarkEnabled: true,
@@ -78,6 +80,8 @@ describe('InvitationService — reading a Sub', () => {
     expect(result.rsvpResponseCount).toBe(7);
     expect(result.subCount).toBe(0);
     expect(result.asSub).toBeUndefined();
+    // The password is only for the owner (subs list), never the public read.
+    expect(result.universalPassword).toBeUndefined();
     expect(fakePrisma.invitation.update).not.toHaveBeenCalled();
   });
 

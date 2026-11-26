@@ -222,4 +222,60 @@ describe('SubService', () => {
     await expect(service.remove(5, 42)).resolves.toEqual({ deleted: 1 });
     expect(invitationService.removeInvitationWithFiles).toHaveBeenCalledWith(100);
   });
+
+  // Each copy is Public (link opens) or Private (password first).
+  describe('access (Public / Private + password)', () => {
+    it('a Private copy stores its password on its own invitation row', async () => {
+      const result = await service.create('orig', 42, {
+        title: 'Friends',
+        mode: 'blank',
+        isPrivate: true,
+        password: ' rose2027 ',
+      });
+      const data = tx.invitation.create.mock.calls[0][0].data;
+      expect(data.isPasswordProtected).toBe(true);
+      expect(data.universalPassword).toBe('rose2027');
+      expect(data.accessMode).toBe('common');
+      expect(result.isPrivate).toBe(true);
+      expect(result.password).toBe('rose2027');
+    });
+
+    it('a copy is Public by default', async () => {
+      const result = await service.create('orig', 42, { title: 'Friends', mode: 'copy' });
+      const data = tx.invitation.create.mock.calls[0][0].data;
+      expect(data.isPasswordProtected).toBe(false);
+      expect(data.universalPassword).toBeNull();
+      expect(result.isPrivate).toBe(false);
+    });
+
+    it('Private without a password is refused', async () => {
+      await expect(
+        service.create('orig', 42, { title: 'Friends', mode: 'blank', isPrivate: true, password: '  ' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('update switches a copy to Private with a password, and back to Public', async () => {
+      prisma.invitationSub.findUnique.mockResolvedValue({
+        id: 5, invitationId: 1, contentInvitationId: 100, invitation: { userId: 42, isPublic: true },
+      });
+      (prisma.invitationSub as any).update = jest.fn().mockResolvedValue({
+        id: 5, title: 'Friends', order: 0, hiddenPlaceIds: null, hiddenPlaceTimeIds: null, createdAt: new Date(),
+        contentInvitation: { uniqueId: 'new', isPasswordProtected: true, universalPassword: 'pw1' },
+        _count: { rsvpList: 0 },
+      });
+
+      await service.update(5, 42, { isPrivate: true, password: 'pw1' });
+      expect((prisma.invitationSub as any).update.mock.calls[0][0].data.contentInvitation).toEqual({
+        update: { isPasswordProtected: true, universalPassword: 'pw1', accessMode: 'common' },
+      });
+
+      await service.update(5, 42, { isPrivate: false });
+      expect((prisma.invitationSub as any).update.mock.calls[1][0].data.contentInvitation).toEqual({
+        update: { isPasswordProtected: false, universalPassword: null },
+      });
+
+      await expect(service.update(5, 42, { isPrivate: true })).rejects.toBeInstanceOf(BadRequestException);
+    });
+  });
 });

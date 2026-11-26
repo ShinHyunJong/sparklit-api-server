@@ -412,6 +412,9 @@ export class InvitationService {
       });
     }
 
+    // A Sub's password is owner-only (subs list); keep it out of this
+    // unauthenticated read. Guests check it through verify-password.
+    if (parent) delete (own as { universalPassword?: unknown }).universalPassword;
     const rest = parent ? overlayShared(own, parent) : own;
     const formattedPlaces = source.placeList?.map((place) => ({
       ...place,

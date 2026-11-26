@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsIn,
   IsInt,
   IsOptional,
@@ -9,6 +10,7 @@ import {
 } from 'class-validator';
 
 export const SUB_TITLE_MAX = 100;
+export const SUB_PASSWORD_MAX = 100;
 
 export class CreateSubDto {
   @IsString()
@@ -18,6 +20,16 @@ export class CreateSubDto {
   /** 'copy' duplicates the original's current content; 'blank' starts empty. */
   @IsIn(['copy', 'blank'])
   mode: 'copy' | 'blank';
+
+  /** Private = guests enter `password` before the invitation opens. */
+  @IsOptional()
+  @IsBoolean()
+  isPrivate?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(SUB_PASSWORD_MAX)
+  password?: string;
 }
 
 export class UpdateSubDto {
@@ -40,4 +52,13 @@ export class UpdateSubDto {
   @IsArray()
   @IsInt({ each: true })
   hiddenPlaceTimeIds?: number[];
+
+  @IsOptional()
+  @IsBoolean()
+  isPrivate?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(SUB_PASSWORD_MAX)
+  password?: string;
 }
