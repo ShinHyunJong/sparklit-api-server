@@ -427,7 +427,12 @@ export class InvitationService {
       planFeatures,
       isEditLocked: user?.isAdmin ? false : this.isInvitationEditLocked(source),
       sub: asSub
-        ? { id: asSub.id, title: asSub.title, parentUniqueId: parent.uniqueId }
+        ? {
+            id: asSub.id,
+            title: asSub.title,
+            parentUniqueId: parent.uniqueId,
+            parentInvitationId: parent.id,
+          }
         : null,
       subCount: asSub ? 0 : (invitation._count?.subList ?? 0),
     };

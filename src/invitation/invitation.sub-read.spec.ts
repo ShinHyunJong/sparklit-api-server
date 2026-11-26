@@ -71,6 +71,7 @@ describe('InvitationService — reading a Sub', () => {
       id: 5,
       title: 'Friends',
       parentUniqueId: 'renamed-slug',
+      parentInvitationId: 1, // payment for a Sub goes to its wedding
     });
     expect(result.planFeatures.maxSubs).toBe(-1);
     expect(result.watermarkEnabled).toBe(false);
