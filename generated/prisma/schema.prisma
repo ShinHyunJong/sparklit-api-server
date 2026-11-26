@@ -136,6 +136,8 @@ model Invitation {
   invitationRSVP           InvitationRSVP[]
   InvitationSeatingTable   InvitationSeatingTable[]
   invitationSponsorList    InvitationSponsor[]
+  subList                  InvitationSub[]             @relation("WeddingSubs")
+  asSub                    InvitationSub?              @relation("SubContent")
 
   @@index([userId], map: "userId")
   @@index([billingStatus], map: "idx_invitation_billing_status")
@@ -230,10 +232,35 @@ model InvitationRSVP {
   attending            Boolean?
   createdAt            DateTime?             @default(now()) @db.Timestamp(0)
   invitation           Invitation?           @relation(fields: [invitationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "InvitationRSVP_ibfk_1")
+  subId                Int?                  @db.UnsignedInt
+  subTitle             String?               @db.VarChar(100)
   InvitationGuestGroup InvitationGuestGroup? @relation(fields: [guestGroupId], references: [id], onUpdate: NoAction, map: "fk_rsvp_guest_group")
+  sub                  InvitationSub?        @relation(fields: [subId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "fk_rsvp_sub")
 
   @@index([invitationId], map: "invitationId")
   @@index([guestGroupId], map: "idx_rsvp_guest_group")
+  @@index([subId], map: "idx_rsvp_sub")
+}
+
+// A group invitation (Sub) under a wedding. The wedding is the original
+// Invitation (invitationId); the Sub's own content is a full Invitation row
+// (contentInvitationId). Shared facts (date, names, places, billing) are read
+// from the original at request time.
+model InvitationSub {
+  id                  Int              @id @default(autoincrement()) @db.UnsignedInt
+  invitationId        Int              @db.UnsignedInt
+  contentInvitationId Int              @unique(map: "uk_sub_content_invitation") @db.UnsignedInt
+  title               String           @db.VarChar(100)
+  hiddenPlaceIds      Json?
+  hiddenPlaceTimeIds  Json?
+  order               Int              @default(0) @db.UnsignedInt
+  createdAt           DateTime         @default(now()) @db.DateTime(0)
+  updatedAt           DateTime         @default(now()) @updatedAt @db.DateTime(0)
+  invitation          Invitation       @relation("WeddingSubs", fields: [invitationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sub_invitation")
+  contentInvitation   Invitation       @relation("SubContent", fields: [contentInvitationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sub_content_invitation")
+  rsvpList            InvitationRSVP[]
+
+  @@index([invitationId, order], map: "idx_sub_invitation_order")
 }
 
 model InvitationMusic {

@@ -6,6 +6,7 @@ export const PLAN_FEATURES = {
     maxGuests: 0,
     allowLayoutOverride: false,
     allowSeatingTable: false,
+    maxSubs: 0,
   },
   STANDARD: {
     maxPhotos: 20,
@@ -14,6 +15,7 @@ export const PLAN_FEATURES = {
     maxGuests: 50,
     allowLayoutOverride: false,
     allowSeatingTable: false,
+    maxSubs: 0,
   },
   PREMIUM: {
     maxPhotos: 30,
@@ -22,6 +24,7 @@ export const PLAN_FEATURES = {
     maxGuests: -1, // unlimited
     allowLayoutOverride: true,
     allowSeatingTable: true,
+    maxSubs: -1, // unlimited group invitations (InvitationSub)
   },
 } as const;
 

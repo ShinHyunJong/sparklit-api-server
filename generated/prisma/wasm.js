@@ -292,7 +292,21 @@ exports.Prisma.InvitationRSVPScalarFieldEnum = {
   food: 'food',
   pax: 'pax',
   attending: 'attending',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  subId: 'subId',
+  subTitle: 'subTitle'
+};
+
+exports.Prisma.InvitationSubScalarFieldEnum = {
+  id: 'id',
+  invitationId: 'invitationId',
+  contentInvitationId: 'contentInvitationId',
+  title: 'title',
+  hiddenPlaceIds: 'hiddenPlaceIds',
+  hiddenPlaceTimeIds: 'hiddenPlaceTimeIds',
+  order: 'order',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.InvitationMusicScalarFieldEnum = {
@@ -605,7 +619,12 @@ exports.Prisma.InvitationRSVPOrderByRelevanceFieldEnum = {
   email: 'email',
   phone: 'phone',
   remark: 'remark',
-  food: 'food'
+  food: 'food',
+  subTitle: 'subTitle'
+};
+
+exports.Prisma.InvitationSubOrderByRelevanceFieldEnum = {
+  title: 'title'
 };
 
 exports.Prisma.InvitationMusicOrderByRelevanceFieldEnum = {
@@ -765,6 +784,7 @@ exports.Prisma.ModelName = {
   InvitationPhoto: 'InvitationPhoto',
   InvitationCoverPhoto: 'InvitationCoverPhoto',
   InvitationRSVP: 'InvitationRSVP',
+  InvitationSub: 'InvitationSub',
   InvitationMusic: 'InvitationMusic',
   InvitationView: 'InvitationView',
   InvitationDressColor: 'InvitationDressColor',
