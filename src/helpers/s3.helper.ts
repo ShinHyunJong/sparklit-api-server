@@ -2,6 +2,7 @@ import {
   S3Client,
   PutObjectCommand,
   DeleteObjectCommand,
+  CopyObjectCommand,
 } from '@aws-sdk/client-s3'; // ES Modules import
 import {
   AWS_S3_ACCESS_KEY_ID,
@@ -39,4 +40,15 @@ export const deleteFromS3 = async (key: string) => {
   const command = new DeleteObjectCommand(input);
   const response = await client.send(command);
   return response;
+};
+
+/** Server-side copy within the bucket (used when duplicating into a Sub). */
+export const copyInS3 = async (srcKey: string, dstKey: string) => {
+  const command = new CopyObjectCommand({
+    ACL: 'bucket-owner-full-control',
+    Bucket: AWS_S3_BUCKET,
+    CopySource: `${AWS_S3_BUCKET}/${srcKey.split('/').map(encodeURIComponent).join('/')}`,
+    Key: dstKey,
+  });
+  return client.send(command);
 };

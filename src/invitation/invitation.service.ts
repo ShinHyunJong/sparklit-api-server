@@ -29,6 +29,9 @@ import {
   overlayShared,
 } from './sub/sub.helper';
 
+export const DEFAULT_WISHLIST_TEXT =
+  'We’ve put together a small wishlist at [Name] for those who would like to help us fill our new home.';
+
 @Injectable()
 export class InvitationService {
   constructor(private readonly prismaService: PrismaService) {}
@@ -165,7 +168,7 @@ export class InvitationService {
     return true;
   }
 
-  private async assertNotLocked(uniqueId: string) {
+  async assertNotLocked(uniqueId: string) {
     const lockInclude = {
       placeList: { include: { timeList: true } },
       photoList: true,
@@ -268,8 +271,7 @@ export class InvitationService {
         date: weddingDate,
         rsvpDeadline,
         hasRsvpDeadline: true,
-        wishlistText:
-          'We’ve put together a small wishlist at [Name] for those who would like to help us fill our new home.',
+        wishlistText: DEFAULT_WISHLIST_TEXT,
       },
     });
     return created;
@@ -1422,15 +1424,37 @@ export class InvitationService {
   async deleteInvitation(uniqueId: string, userId: number) {
     const invitation = await this.prismaService.invitation.findFirst({
       where: { uniqueId, userId },
-      include: {
-        photoList: true,
-        invitationCoverPhotoList: true,
+      select: {
+        id: true,
+        subList: { select: { contentInvitationId: true } },
       },
     });
 
     if (!invitation) {
       throw new NotFoundException('Invitation not found.');
     }
+
+    // Sub content rows are not cascaded by the database (InvitationSub only
+    // points at them), so remove them — and their files — first.
+    for (const sub of invitation.subList) {
+      await this.removeInvitationWithFiles(sub.contentInvitationId);
+    }
+    await this.removeInvitationWithFiles(invitation.id);
+    return { deleted: 1 };
+  }
+
+  /** Deletes one Invitation row and the S3 files only it uses. */
+  async removeInvitationWithFiles(invitationId: number) {
+    const invitation = await this.prismaService.invitation.findUnique({
+      where: { id: invitationId },
+      include: {
+        photoList: true,
+        invitationCoverPhotoList: true,
+        dressCodeGroupList: { select: { photoKey: true } },
+        InvitationPaymentMethod: { select: { qrImageKey: true } },
+      },
+    });
+    if (!invitation) return;
 
     const rawKeys = [
       invitation.ogImageKey,
@@ -1445,17 +1469,22 @@ export class InvitationService {
         photo.originalKey,
         photo.croppedKey,
       ]),
+      ...invitation.dressCodeGroupList.map((group) => group.photoKey),
+      ...invitation.InvitationPaymentMethod.map((method) => method.qrImageKey),
     ];
 
-    const keysToDelete = rawKeys.filter((key): key is string =>
-      Boolean(key && !key.startsWith('assets/')),
-    );
+    const keysToDelete = [
+      ...new Set(
+        rawKeys.filter((key): key is string =>
+          Boolean(key && !key.startsWith('assets/')),
+        ),
+      ),
+    ];
 
     await Promise.all(keysToDelete.map((key) => deleteFromS3(key)));
     await this.prismaService.invitation.delete({
       where: { id: invitation.id },
     });
-    return { deleted: 1 };
   }
 
   async updateRsvpDeadlineDesc(
