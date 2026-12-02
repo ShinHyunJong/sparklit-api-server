@@ -1,7 +1,11 @@
 import { fullName, matchGuests, normalizeName } from './guest-match';
 
 let nextId = 1;
-const guest = (firstName: string | null, lastName: string | null, extra: any = {}) => ({
+const guest = (
+  firstName: string | null,
+  lastName: string | null,
+  extra: any = {},
+) => ({
   id: nextId++,
   firstName,
   middleName: null,
@@ -37,8 +41,12 @@ describe('guest-match', () => {
   });
 
   it('joins name parts, skipping empty ones', () => {
-    expect(fullName({ firstName: ' Maria ', middleName: '', lastName: 'Santos' })).toBe('Maria Santos');
-    expect(fullName({ firstName: 'Maria', middleName: 'Cruz', lastName: 'Santos' })).toBe('Maria Cruz Santos');
+    expect(
+      fullName({ firstName: ' Maria ', middleName: '', lastName: 'Santos' }),
+    ).toBe('Maria Santos');
+    expect(
+      fullName({ firstName: 'Maria', middleName: 'Cruz', lastName: 'Santos' }),
+    ).toBe('Maria Cruz Santos');
   });
 
   it('matches a structured responder on first and last name', () => {
@@ -46,7 +54,12 @@ describe('guest-match', () => {
     const r = structured(' maría ', 'SANTOS');
     const { matches } = matchGuests([g], [r]);
     expect(matches.get(g.id)).toEqual(
-      expect.objectContaining({ rsvpId: r.id, as: 'main', companionIndex: null, manual: false }),
+      expect.objectContaining({
+        rsvpId: r.id,
+        as: 'main',
+        companionIndex: null,
+        manual: false,
+      }),
     );
   });
 
@@ -58,17 +71,21 @@ describe('guest-match', () => {
 
   it('does not match a structured responder with a different last name', () => {
     const g = guest('Maria', 'Santos');
-    expect(matchGuests([g], [structured('Maria', 'Reyes')]).matches.size).toBe(0);
+    expect(matchGuests([g], [structured('Maria', 'Reyes')]).matches.size).toBe(
+      0,
+    );
   });
 
-  it.each(['Maria Santos', 'Maria Cruz Santos', 'Dr. Maria C. Santos Jr.', 'MARIA  SANTOS'])(
-    'matches the legacy single name "%s"',
-    (name) => {
-      const g = guest('Maria', 'Santos');
-      const r = rsvp({ name });
-      expect(matchGuests([g], [r]).matches.get(g.id)?.rsvpId).toBe(r.id);
-    },
-  );
+  it.each([
+    'Maria Santos',
+    'Maria Cruz Santos',
+    'Dr. Maria C. Santos Jr.',
+    'MARIA  SANTOS',
+  ])('matches the legacy single name "%s"', (name) => {
+    const g = guest('Maria', 'Santos');
+    const r = rsvp({ name });
+    expect(matchGuests([g], [r]).matches.get(g.id)?.rsvpId).toBe(r.id);
+  });
 
   it.each(['Maria Santos Reyes', 'Ana Maria Santos', 'Maria', 'Santos'])(
     'does not match the legacy single name "%s"',
@@ -94,15 +111,27 @@ describe('guest-match', () => {
       guestNameList: JSON.stringify(['Ana Lim', 'Juan C Santos']),
     });
     expect(matchGuests([g], [r]).matches.get(g.id)).toEqual(
-      expect.objectContaining({ rsvpId: r.id, as: 'companion', companionIndex: 1, name: 'Juan C Santos' }),
+      expect.objectContaining({
+        rsvpId: r.id,
+        as: 'companion',
+        companionIndex: 1,
+        name: 'Juan C Santos',
+      }),
     );
   });
 
   it('matches a legacy companion from guestNameList', () => {
     const g = guest('Juan', 'Santos');
-    const r = rsvp({ name: 'Maria Santos', guestNameList: JSON.stringify(['Juan Cruz Santos']) });
+    const r = rsvp({
+      name: 'Maria Santos',
+      guestNameList: JSON.stringify(['Juan Cruz Santos']),
+    });
     expect(matchGuests([g], [r]).matches.get(g.id)).toEqual(
-      expect.objectContaining({ rsvpId: r.id, as: 'companion', companionIndex: 0 }),
+      expect.objectContaining({
+        rsvpId: r.id,
+        as: 'companion',
+        companionIndex: 0,
+      }),
     );
   });
 
@@ -114,17 +143,26 @@ describe('guest-match', () => {
 
   it('prefers the newest response when the same person replied twice', () => {
     const g = guest('Maria', 'Santos');
-    const older = structured('Maria', 'Santos', { createdAt: new Date('2026-11-01') });
-    const newer = structured('Maria', 'Santos', { createdAt: new Date('2026-11-20'), attending: false });
+    const older = structured('Maria', 'Santos', {
+      createdAt: new Date('2026-11-01'),
+    });
+    const newer = structured('Maria', 'Santos', {
+      createdAt: new Date('2026-11-20'),
+      attending: false,
+    });
     const { matches, unmatched } = matchGuests([g], [older, newer]);
     expect(matches.get(g.id)?.rsvpId).toBe(newer.id);
-    expect(unmatched).toEqual([expect.objectContaining({ rsvpId: older.id, as: 'main' })]);
+    expect(unmatched).toEqual([
+      expect.objectContaining({ rsvpId: older.id, as: 'main' }),
+    ]);
   });
 
   it('matches nobody when two guests share first and last name without middles', () => {
     const a = guest('Maria', 'Santos');
     const b = guest('Maria', 'Santos');
-    expect(matchGuests([a, b], [structured('Maria', 'Santos')]).matches.size).toBe(0);
+    expect(
+      matchGuests([a, b], [structured('Maria', 'Santos')]).matches.size,
+    ).toBe(0);
   });
 
   it('uses the middle name to tell namesakes apart', () => {
@@ -144,13 +182,18 @@ describe('guest-match', () => {
     const b = guest('Maria Cruz', 'Santos');
     const r = rsvp({ name: 'Maria Cruz Santos' });
     const { matches } = matchGuests([a, b], [r]);
-    expect([...matches.values()].filter((m) => m.rsvpId === r.id)).toHaveLength(1);
+    expect([...matches.values()].filter((m) => m.rsvpId === r.id)).toHaveLength(
+      1,
+    );
   });
 
   it('applies a manual link first and keeps that person out of auto matching', () => {
     const r = rsvp({ name: 'Mimi S.' });
     const other = structured('Maria', 'Santos');
-    const manual = guest('Paolo', 'Reyes', { linkedRsvpId: other.id, linkedAs: 'main' });
+    const manual = guest('Paolo', 'Reyes', {
+      linkedRsvpId: other.id,
+      linkedAs: 'main',
+    });
     const auto = guest('Maria', 'Santos');
     const { matches, unmatched } = matchGuests([manual, auto], [r, other]);
     expect(matches.get(manual.id)).toEqual(
@@ -161,25 +204,48 @@ describe('guest-match', () => {
   });
 
   it('applies a manual companion link by index', () => {
-    const r = rsvp({ name: 'Maria Santos', guestNameList: JSON.stringify(['Lola', 'Tito Boy']) });
-    const g = guest('Roberto', 'Lim', { linkedRsvpId: r.id, linkedAs: 'companion', linkedCompanionIndex: 1 });
+    const r = rsvp({
+      name: 'Maria Santos',
+      guestNameList: JSON.stringify(['Lola', 'Tito Boy']),
+    });
+    const g = guest('Roberto', 'Lim', {
+      linkedRsvpId: r.id,
+      linkedAs: 'companion',
+      linkedCompanionIndex: 1,
+    });
     expect(matchGuests([g], [r]).matches.get(g.id)).toEqual(
-      expect.objectContaining({ as: 'companion', companionIndex: 1, name: 'Tito Boy', manual: true }),
+      expect.objectContaining({
+        as: 'companion',
+        companionIndex: 1,
+        name: 'Tito Boy',
+        manual: true,
+      }),
     );
   });
 
   it('ignores a manual link whose response or companion no longer exists', () => {
     const r = structured('Maria', 'Santos');
-    const gone = guest('Maria', 'Santos', { linkedRsvpId: 999, linkedAs: 'main' });
-    const badIndex = guest('Ana', 'Lim', { linkedRsvpId: r.id, linkedAs: 'companion', linkedCompanionIndex: 3 });
+    const gone = guest('Maria', 'Santos', {
+      linkedRsvpId: 999,
+      linkedAs: 'main',
+    });
+    const badIndex = guest('Ana', 'Lim', {
+      linkedRsvpId: r.id,
+      linkedAs: 'companion',
+      linkedCompanionIndex: 3,
+    });
     const { matches } = matchGuests([gone, badIndex], [r]);
-    expect(matches.get(gone.id)).toEqual(expect.objectContaining({ rsvpId: r.id, manual: false }));
+    expect(matches.get(gone.id)).toEqual(
+      expect.objectContaining({ rsvpId: r.id, manual: false }),
+    );
     expect(matches.has(badIndex.id)).toBe(false);
   });
 
   it('skips legacy guest rows without a first name', () => {
     const g = guest(null, null);
-    expect(matchGuests([g], [rsvp({ name: 'Maria Santos' })]).matches.size).toBe(0);
+    expect(
+      matchGuests([g], [rsvp({ name: 'Maria Santos' })]).matches.size,
+    ).toBe(0);
   });
 
   it('lists every unassigned person as unmatched', () => {

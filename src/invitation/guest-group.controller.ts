@@ -10,18 +10,20 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/guards/jwt-auth.guard';
+import { CreateGuestDto, LinkGuestDto, UpdateGuestDto } from './dto/guest.dto';
 import {
-  CreateGuestGroupDto,
-  LinkRsvpDto,
-  UpdateGuestGroupDto,
   UpdateGuestSettingsDto,
   VerifyPasswordDto,
 } from './dto/guest-group.dto';
 import { GuestGroupService } from './guest-group.service';
+import { GuestService } from './guest/guest.service';
 
 @Controller('invitation')
 export class GuestGroupController {
-  constructor(private readonly guestGroupService: GuestGroupService) {}
+  constructor(
+    private readonly guestGroupService: GuestGroupService,
+    private readonly guestService: GuestService,
+  ) {}
 
   // ─── Public: verify password ───
 
@@ -53,74 +55,54 @@ export class GuestGroupController {
     );
   }
 
-  // ─── Authenticated: guest group CRUD ───
+  // ─── Authenticated: guests of the wedding ───
 
   @Get(':uniqueId/guest-groups')
   @UseGuards(JwtAuthGuard)
-  getGuestGroups(@Param('uniqueId') uniqueId: string, @Req() req) {
-    return this.guestGroupService.getGuestGroups(uniqueId, req.user.id);
+  getGuests(@Param('uniqueId') uniqueId: string, @Req() req) {
+    return this.guestService.list(uniqueId, req.user.id);
   }
 
   @Post(':uniqueId/guest-groups')
   @UseGuards(JwtAuthGuard)
-  createGuestGroup(
+  createGuest(
     @Param('uniqueId') uniqueId: string,
-    @Body() body: CreateGuestGroupDto,
+    @Body() body: CreateGuestDto,
     @Req() req,
   ) {
-    return this.guestGroupService.createGuestGroup(
-      uniqueId,
-      req.user.id,
-      body,
-    );
+    return this.guestService.create(uniqueId, req.user.id, body);
   }
 
   @Put(':uniqueId/guest-groups/:id')
   @UseGuards(JwtAuthGuard)
-  updateGuestGroup(
+  updateGuest(
     @Param('uniqueId') uniqueId: string,
     @Param('id') id: string,
-    @Body() body: UpdateGuestGroupDto,
+    @Body() body: UpdateGuestDto,
     @Req() req,
   ) {
-    return this.guestGroupService.updateGuestGroup(
-      uniqueId,
-      req.user.id,
-      Number(id),
-      body,
-    );
+    return this.guestService.update(uniqueId, req.user.id, Number(id), body);
   }
 
   @Delete(':uniqueId/guest-groups/:id')
   @UseGuards(JwtAuthGuard)
-  deleteGuestGroup(
+  deleteGuest(
     @Param('uniqueId') uniqueId: string,
     @Param('id') id: string,
     @Req() req,
   ) {
-    return this.guestGroupService.deleteGuestGroup(
-      uniqueId,
-      req.user.id,
-      Number(id),
-    );
+    return this.guestService.remove(uniqueId, req.user.id, Number(id));
   }
-
-  // ─── Authenticated: RSVP linking ───
 
   @Put(':uniqueId/guest-groups/:id/link-rsvp')
   @UseGuards(JwtAuthGuard)
   linkRsvp(
     @Param('uniqueId') uniqueId: string,
     @Param('id') id: string,
-    @Body() body: LinkRsvpDto,
+    @Body() body: LinkGuestDto,
     @Req() req,
   ) {
-    return this.guestGroupService.linkRsvp(
-      uniqueId,
-      req.user.id,
-      Number(id),
-      body.rsvpId,
-    );
+    return this.guestService.link(uniqueId, req.user.id, Number(id), body);
   }
 
   @Delete(':uniqueId/guest-groups/:id/unlink-rsvp')
@@ -128,15 +110,9 @@ export class GuestGroupController {
   unlinkRsvp(
     @Param('uniqueId') uniqueId: string,
     @Param('id') id: string,
-    @Body() body: LinkRsvpDto,
     @Req() req,
   ) {
-    return this.guestGroupService.unlinkRsvp(
-      uniqueId,
-      req.user.id,
-      Number(id),
-      body.rsvpId,
-    );
+    return this.guestService.unlink(uniqueId, req.user.id, Number(id));
   }
 
   // ─── Authenticated: seating tables ───

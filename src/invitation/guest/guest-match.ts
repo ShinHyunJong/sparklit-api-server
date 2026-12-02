@@ -42,8 +42,20 @@ type NameParts = {
 };
 
 const TITLES = new Set([
-  'mr', 'mrs', 'ms', 'miss', 'dr', 'atty', 'engr', 'rev', 'fr', 'sir', 'hon',
-  'pastor', 'ptr', 'arch',
+  'mr',
+  'mrs',
+  'ms',
+  'miss',
+  'dr',
+  'atty',
+  'engr',
+  'rev',
+  'fr',
+  'sir',
+  'hon',
+  'pastor',
+  'ptr',
+  'arch',
 ]);
 const SUFFIXES = new Set(['jr', 'sr', 'ii', 'iii', 'iv']);
 
@@ -106,7 +118,9 @@ function parseNameList(value: string | null): string[] {
   if (!value) return [];
   try {
     const parsed = JSON.parse(value);
-    return Array.isArray(parsed) ? parsed.map((name) => String(name ?? '')) : [];
+    return Array.isArray(parsed)
+      ? parsed.map((name) => String(name ?? ''))
+      : [];
   } catch {
     return [];
   }
