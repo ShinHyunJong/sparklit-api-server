@@ -16,6 +16,7 @@ import dayjs from 'dayjs';
 import { deleteFromS3, upload2S3 } from 'src/helpers/s3.helper';
 import { RsvpDto, UpdateRsvpDto } from './dto/rsvp.dto';
 import { postRSVPmail } from 'src/utils/mailjet.util';
+import { fullName } from './guest/guest-match';
 import { MemoryStoredFile } from 'nestjs-form-data';
 import { getTimezoneByCountry } from 'src/helpers/timezone.helper';
 import { formatTimeValue } from 'src/helpers/time.helper';
@@ -87,6 +88,20 @@ export class InvitationService {
       throw new ForbiddenException('You do not own this invitation');
     }
     return invitation.id;
+  }
+
+  /** Trimmed First / Middle / Last, or null unless both First and Last are given. */
+  private nameParts(value?: {
+    firstName?: string | null;
+    middleName?: string | null;
+    lastName?: string | null;
+  }) {
+    const clean = (part?: string | null) =>
+      (part ?? '').trim().replace(/\s+/g, ' ');
+    const firstName = clean(value?.firstName);
+    const lastName = clean(value?.lastName);
+    if (!firstName || !lastName) return null;
+    return { firstName, middleName: clean(value?.middleName) || null, lastName };
   }
 
   private serializeGuestNameList(list?: string[] | null) {
@@ -1119,6 +1134,18 @@ export class InvitationService {
     const sub = invitation.asSub;
     const wedding = sub?.invitation ?? invitation;
 
+    // The form sends First / Middle / Last; older clients send one `name`.
+    // Either way `name` (and `guestNameList`) is stored joined, so the RSVP
+    // list, exports and mails read the same columns as before.
+    const person = this.nameParts(body);
+    const guestName = person ? fullName(person) : (body.name ?? '').trim();
+    if (!guestName) {
+      throw new BadRequestException('Please enter your name.');
+    }
+    const companions = (body.companionList ?? [])
+      .map((companion) => this.nameParts(companion))
+      .filter(Boolean);
+
     if (wedding.billingStatus !== 'PAID') {
       const currentCount = wedding._count?.invitationRSVP ?? 0;
       if (currentCount >= 5) {
@@ -1134,7 +1161,11 @@ export class InvitationService {
         subId: sub?.id ?? null,
         subTitle: sub?.title ?? null,
         guestGroupId: body.guestGroupId ?? null,
-        name: body.name,
+        name: guestName,
+        firstName: person?.firstName ?? null,
+        middleName: person?.middleName ?? null,
+        lastName: person?.lastName ?? null,
+        ...(companions.length > 0 && { companionList: companions }),
         email: body.email,
         side: body.side,
         phone: body.phone,
@@ -1142,7 +1173,11 @@ export class InvitationService {
         pax: body.pax ?? null,
         remark: body.remark ?? null,
         food: body.food ?? null,
-        guestNameList: this.serializeGuestNameList(body.guestNameList),
+        guestNameList: this.serializeGuestNameList(
+          companions.length > 0
+            ? companions.map((companion) => fullName(companion))
+            : body.guestNameList,
+        ),
       },
     });
 
@@ -1160,7 +1195,7 @@ export class InvitationService {
     const name = `${wedding.groomFirstName} & ${wedding.brideFirstName}`;
     const result = await postRSVPmail(invitation.user.email, name, {
       attendanceStatus: body.attending ? 'Attending' : 'Not Attending',
-      guestName: body.name,
+      guestName,
       guestEmail: body.email,
       guestPhone: body.phone,
       submittedAt: dayjs().format('YYYY-MM-DD HH:mm (Z)'),
@@ -1221,7 +1256,31 @@ export class InvitationService {
   ) {
     const invitation = await this.findOwnedWedding(uniqueId, userId);
 
+    // This endpoint edits the name and companions as plain text. When either
+    // really changes, the structured copies no longer describe the response,
+    // so they are dropped and matching falls back to the plain text.
+    const nextGuestNameList =
+      body.guestNameList === undefined
+        ? undefined
+        : this.serializeGuestNameList(body.guestNameList);
+    let nameChanged = false;
+    let companionsChanged = false;
+    if (body.name !== undefined || nextGuestNameList !== undefined) {
+      const current = await this.prismaService.invitationRSVP.findFirst({
+        where: { id: rsvpId, invitationId: invitation.id },
+        select: { name: true, guestNameList: true },
+      });
+      if (!current) throw new NotFoundException('RSVP not found.');
+      nameChanged =
+        body.name !== undefined && body.name.trim() !== (current.name ?? '').trim();
+      companionsChanged =
+        nextGuestNameList !== undefined &&
+        nextGuestNameList !== (current.guestNameList ?? null);
+    }
+
     const updateData = {
+      ...(nameChanged && { firstName: null, middleName: null, lastName: null }),
+      ...(companionsChanged && { companionList: Prisma.DbNull }),
       name: body.name,
       phone: body.phone,
       email: body.email,
@@ -1264,6 +1323,14 @@ export class InvitationService {
 
     if (result.count === 0) {
       throw new NotFoundException('RSVP not found.');
+    }
+
+    if (companionsChanged) {
+      // Manual companion links point at a position in the old list.
+      await this.prismaService.invitationGuestGroup.updateMany({
+        where: { linkedRsvpId: rsvpId, linkedAs: 'companion' },
+        data: { linkedRsvpId: null, linkedAs: null, linkedCompanionIndex: null },
+      });
     }
 
     const updated = await this.prismaService.invitationRSVP.findUnique({

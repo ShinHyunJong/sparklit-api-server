@@ -1,15 +1,64 @@
+import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   IsArray,
   IsBoolean,
   IsInt,
   IsOptional,
   IsString,
+  MaxLength,
   Min,
+  ValidateNested,
 } from 'class-validator';
 
-export class RsvpDto {
+const NAME_PART_MAX = 50;
+
+/** One person's name as the RSVP form collects it. */
+export class RsvpPersonDto {
+  @IsOptional()
   @IsString()
-  name: string;
+  @MaxLength(NAME_PART_MAX)
+  firstName?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(NAME_PART_MAX)
+  middleName?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(NAME_PART_MAX)
+  lastName?: string | null;
+}
+
+export class RsvpDto {
+  // Older clients send a single `name`; the current form sends the parts and
+  // the server joins them. One of the two is required (checked in the service).
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(NAME_PART_MAX)
+  firstName?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(NAME_PART_MAX)
+  middleName?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(NAME_PART_MAX)
+  lastName?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => RsvpPersonDto)
+  companionList?: RsvpPersonDto[];
 
   @IsOptional()
   @IsString()
