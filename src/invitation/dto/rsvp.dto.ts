@@ -102,6 +102,29 @@ export class UpdateRsvpDto {
   @IsString()
   name?: string;
 
+  // The RSVP page edits the name as parts; `name` alone is the older form.
+  @IsOptional()
+  @IsString()
+  @MaxLength(NAME_PART_MAX)
+  firstName?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(NAME_PART_MAX)
+  middleName?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(NAME_PART_MAX)
+  lastName?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => RsvpPersonDto)
+  companionList?: RsvpPersonDto[];
+
   @IsOptional()
   @IsString()
   phone?: string;

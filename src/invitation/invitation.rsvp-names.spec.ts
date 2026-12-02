@@ -206,4 +206,98 @@ describe('InvitationService — RSVP name parts', () => {
       expect(fakePrisma.invitationGuestGroup.updateMany).not.toHaveBeenCalled();
     });
   });
+
+  describe('updateRSVP with name parts (RSVP page edits First / Middle / Last)', () => {
+    const updated = () =>
+      fakePrisma.invitationRSVP.updateMany.mock.calls[0][0].data;
+
+    beforeEach(() => {
+      fakePrisma.invitationRSVP.findFirst.mockResolvedValue({
+        id: 7,
+        name: 'Maria Santos',
+        guestNameList: JSON.stringify(['Juan Santos', 'Lola Cruz']),
+      });
+    });
+
+    it('stores the parts and the joined name', async () => {
+      await service.updateRSVP('orig-uid', 7, 42, {
+        firstName: ' Maria ',
+        middleName: 'Cruz',
+        lastName: 'Santos',
+      } as any);
+      expect(updated()).toEqual(
+        expect.objectContaining({
+          firstName: 'Maria',
+          middleName: 'Cruz',
+          lastName: 'Santos',
+          name: 'Maria Cruz Santos',
+        }),
+      );
+    });
+
+    it('keeps a half-typed name: last name still empty', async () => {
+      await service.updateRSVP('orig-uid', 7, 42, {
+        firstName: 'Madonna',
+        middleName: '',
+        lastName: '',
+      } as any);
+      expect(updated()).toEqual(
+        expect.objectContaining({
+          firstName: 'Madonna',
+          middleName: null,
+          lastName: null,
+          name: 'Madonna',
+        }),
+      );
+    });
+
+    it('refuses to blank the whole name', async () => {
+      await expect(
+        service.updateRSVP('orig-uid', 7, 42, {
+          firstName: ' ',
+          middleName: '',
+          lastName: '',
+        } as any),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('stores companions as parts, keeps half-typed ones, drops empty ones', async () => {
+      await service.updateRSVP('orig-uid', 7, 42, {
+        companionList: [
+          { firstName: 'Juan', middleName: 'C', lastName: 'Santos' },
+          { firstName: '', middleName: '', lastName: '' },
+          { firstName: 'Lola', lastName: '' },
+        ],
+      } as any);
+      expect(updated().companionList).toEqual([
+        { firstName: 'Juan', middleName: 'C', lastName: 'Santos' },
+        { firstName: 'Lola', middleName: null, lastName: null },
+      ]);
+      expect(updated().guestNameList).toBe(
+        JSON.stringify(['Juan C Santos', 'Lola']),
+      );
+      // Same number of companions: positions still mean the same people.
+      expect(fakePrisma.invitationGuestGroup.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('drops manual companion links when the number of companions changes', async () => {
+      await service.updateRSVP('orig-uid', 7, 42, {
+        companionList: [{ firstName: 'Juan', lastName: 'Santos' }],
+      } as any);
+      expect(fakePrisma.invitationGuestGroup.updateMany).toHaveBeenCalledWith({
+        where: { linkedRsvpId: 7, linkedAs: 'companion' },
+        data: {
+          linkedRsvpId: null,
+          linkedAs: null,
+          linkedCompanionIndex: null,
+        },
+      });
+    });
+
+    it('clears companions with an empty list', async () => {
+      await service.updateRSVP('orig-uid', 7, 42, { companionList: [] } as any);
+      expect(updated().guestNameList).toBeNull();
+      expect(updated().companionList).not.toEqual(expect.any(Array));
+    });
+  });
 });

@@ -1263,32 +1263,96 @@ export class InvitationService {
   ) {
     const invitation = await this.findOwnedWedding(uniqueId, userId);
 
-    // This endpoint edits the name and companions as plain text. When either
-    // really changes, the structured copies no longer describe the response,
-    // so they are dropped and matching falls back to the plain text.
+    const clean = (part?: string | null) =>
+      (part ?? '').trim().replace(/\s+/g, ' ');
+
+    // The RSVP page edits First / Middle / Last. A half-typed name (one part
+    // still empty) is kept as typed; the joined `name` is always stored too.
+    let partsData:
+      | { firstName: string | null; middleName: string | null; lastName: string | null; name: string }
+      | undefined;
+    if (
+      body.firstName !== undefined ||
+      body.middleName !== undefined ||
+      body.lastName !== undefined
+    ) {
+      const parts = {
+        firstName: clean(body.firstName) || null,
+        middleName: clean(body.middleName) || null,
+        lastName: clean(body.lastName) || null,
+      };
+      const joined = fullName(parts);
+      if (!joined) throw new BadRequestException('Please enter a name.');
+      if (joined.length > 100) {
+        throw new BadRequestException('That name is too long.');
+      }
+      partsData = { ...parts, name: joined };
+    }
+
+    let companionsData:
+      | { companionList: Prisma.InputJsonValue | typeof Prisma.DbNull; guestNameList: string | null }
+      | undefined;
+    let companionCount: number | undefined;
+    if (body.companionList !== undefined) {
+      const companions = (body.companionList ?? [])
+        .map((companion) => ({
+          firstName: clean(companion?.firstName) || null,
+          middleName: clean(companion?.middleName) || null,
+          lastName: clean(companion?.lastName) || null,
+        }))
+        .filter((companion) => fullName(companion));
+      if (companions.some((companion) => fullName(companion).length > 100)) {
+        throw new BadRequestException('That name is too long.');
+      }
+      companionCount = companions.length;
+      companionsData = {
+        companionList: companions.length > 0 ? companions : Prisma.DbNull,
+        guestNameList: this.serializeGuestNameList(
+          companions.map((companion) => fullName(companion)),
+        ),
+      };
+    }
+
+    // Older clients still send the name and companions as plain text. When
+    // either really changes, the structured copies no longer describe the
+    // response, so they are dropped and matching falls back to the text.
     const nextGuestNameList =
-      body.guestNameList === undefined
+      companionsData || body.guestNameList === undefined
         ? undefined
         : this.serializeGuestNameList(body.guestNameList);
+    const plainName = partsData ? undefined : body.name;
     let nameChanged = false;
     let companionsChanged = false;
-    if (body.name !== undefined || nextGuestNameList !== undefined) {
+    // Manual companion links point at a position in the list.
+    let companionLinksStale = false;
+    if (
+      plainName !== undefined ||
+      nextGuestNameList !== undefined ||
+      companionsData
+    ) {
       const current = await this.prismaService.invitationRSVP.findFirst({
         where: { id: rsvpId, invitationId: invitation.id },
         select: { name: true, guestNameList: true },
       });
       if (!current) throw new NotFoundException('RSVP not found.');
       nameChanged =
-        body.name !== undefined && body.name.trim() !== (current.name ?? '').trim();
+        plainName !== undefined &&
+        plainName.trim() !== (current.name ?? '').trim();
       companionsChanged =
         nextGuestNameList !== undefined &&
         nextGuestNameList !== (current.guestNameList ?? null);
+      companionLinksStale =
+        companionsChanged ||
+        (companionCount !== undefined &&
+          companionCount !==
+            this.parseGuestNameList(current.guestNameList).length);
     }
 
     const updateData = {
       ...(nameChanged && { firstName: null, middleName: null, lastName: null }),
       ...(companionsChanged && { companionList: Prisma.DbNull }),
-      name: body.name,
+      name: plainName,
+      ...partsData,
       phone: body.phone,
       email: body.email,
       attending:
@@ -1300,11 +1364,12 @@ export class InvitationService {
       remark: body.remark,
       food: body.food,
       guestNameList:
-        body.guestNameList === undefined
+        companionsData || body.guestNameList === undefined
           ? undefined
           : body.guestNameList === null
             ? null
             : this.serializeGuestNameList(body.guestNameList),
+      ...companionsData,
     };
 
     const hasUpdates = Object.values(updateData).some(
@@ -1332,7 +1397,7 @@ export class InvitationService {
       throw new NotFoundException('RSVP not found.');
     }
 
-    if (companionsChanged) {
+    if (companionLinksStale) {
       // Manual companion links point at a position in the old list.
       await this.prismaService.invitationGuestGroup.updateMany({
         where: { linkedRsvpId: rsvpId, linkedAs: 'companion' },
