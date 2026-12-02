@@ -13,6 +13,7 @@ const guest = (
   linkedRsvpId: null,
   linkedAs: null,
   linkedCompanionIndex: null,
+  rejectedMatches: null,
   ...extra,
 });
 const rsvp = (extra: any = {}) => ({
@@ -258,5 +259,70 @@ describe('guest-match', () => {
     expect(unmatched).toEqual([
       { rsvpId: r.id, as: 'companion', companionIndex: 0, name: 'Juan Santos' },
     ]);
+  });
+
+  // Review fixes
+
+  it('gives a legacy name to the guest it fits exactly, not to a looser fit', () => {
+    const loose = guest('Juan', 'Cruz');
+    const exact = guest('Juan', 'Dela Cruz');
+    const r = rsvp({ name: 'Juan Dela Cruz' });
+    const { matches } = matchGuests([loose, exact], [r]);
+    expect(matches.get(exact.id)?.rsvpId).toBe(r.id);
+    expect(matches.has(loose.id)).toBe(false);
+  });
+
+  it('prefers the two-word first name over the one-word namesake', () => {
+    const mary = guest('Mary', 'Santos');
+    const maryAnn = guest('Mary Ann', 'Santos');
+    const r = rsvp({ name: 'Mary Ann Santos' });
+    const { matches } = matchGuests([mary, maryAnn], [r]);
+    expect(matches.get(maryAnn.id)?.rsvpId).toBe(r.id);
+    expect(matches.has(mary.id)).toBe(false);
+  });
+
+  it('matches nobody when a legacy name fits two guests equally loosely', () => {
+    const a = guest('Juan', 'Cruz');
+    const b = guest('Juan Miguel', 'Cruz');
+    const r = rsvp({ name: 'Juan Miguel Dela Cruz' });
+    expect(matchGuests([a, b], [r]).matches.size).toBe(0);
+  });
+
+  it('does not match when both middle names are given and differ', () => {
+    const g = guest('Maria', 'Santos', { middleName: 'Cruz' });
+    const r = structured('Maria', 'Santos', { middleName: 'Reyes' });
+    expect(matchGuests([g], [r]).matches.size).toBe(0);
+  });
+
+  it('treats a middle initial as the same middle name', () => {
+    const g = guest('Maria', 'Santos', { middleName: 'Cruz' });
+    const r = rsvp({ name: 'Maria C. Santos' });
+    expect(matchGuests([g], [r]).matches.get(g.id)?.rsvpId).toBe(r.id);
+  });
+
+  it('never auto-matches a person the couple rejected for that guest', () => {
+    const wrong = rsvp({
+      name: 'Juan Dela Cruz',
+      createdAt: new Date('2026-11-20'),
+    });
+    const right = rsvp({
+      name: 'Juan Cruz',
+      createdAt: new Date('2026-11-01'),
+    });
+    const g = guest('Juan', 'Cruz', {
+      rejectedMatches: [{ rsvpId: wrong.id, as: 'main', companionIndex: null }],
+    });
+    const only = matchGuests([g], [wrong]);
+    expect(only.matches.size).toBe(0);
+    expect(only.unmatched).toHaveLength(1);
+    expect(matchGuests([g], [wrong, right]).matches.get(g.id)?.rsvpId).toBe(
+      right.id,
+    );
+  });
+
+  it('ignores the kind of apostrophe and hyphens', () => {
+    const g = guest('Anne-Marie', "O'Brien");
+    const r = structured('Anne Marie', 'O\u2019Brien');
+    expect(matchGuests([g], [r]).matches.get(g.id)?.rsvpId).toBe(r.id);
   });
 });

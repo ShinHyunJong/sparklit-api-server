@@ -8,7 +8,13 @@ import { getEffectivePlanFeatures } from 'src/constants/planFeatures';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateGuestDto, LinkGuestDto, UpdateGuestDto } from '../dto/guest.dto';
 import { BILLING_SELECT } from '../sub/sub.helper';
-import { fullName, matchGuests, Person, RsvpRow } from './guest-match';
+import {
+  fullName,
+  matchGuests,
+  normalizeName,
+  Person,
+  RsvpRow,
+} from './guest-match';
 
 const RSVP_SELECT = {
   id: true,
@@ -28,6 +34,38 @@ const NO_LINK = {
   linkedAs: null,
   linkedCompanionIndex: null,
 } as const;
+
+/** `InvitationGuestGroup.name` holds the joined name. */
+const JOINED_NAME_MAX = 100;
+
+type PersonRef = { rsvpId: number; as: string; companionIndex: number | null };
+
+const refOf = (body: LinkGuestDto): PersonRef => ({
+  rsvpId: body.rsvpId,
+  as: body.as,
+  companionIndex:
+    body.as === 'companion' ? (body.companionIndex ?? null) : null,
+});
+const sameRef = (a: PersonRef, b: PersonRef) =>
+  Number(a.rsvpId) === Number(b.rsvpId) &&
+  a.as === b.as &&
+  (a.companionIndex ?? null) === (b.companionIndex ?? null);
+const refsOf = (value: unknown): PersonRef[] =>
+  Array.isArray(value) ? (value as PersonRef[]) : [];
+
+/** First and last must be there, matchable, and fit the joined name column. */
+function assertName(
+  firstName: string,
+  middleName: string | null,
+  lastName: string,
+) {
+  if (!normalizeName(firstName) || !normalizeName(lastName)) {
+    throw new BadRequestException('First and last name are required.');
+  }
+  if (fullName({ firstName, middleName, lastName }).length > JOINED_NAME_MAX) {
+    throw new BadRequestException('That name is too long.');
+  }
+}
 
 const clean = (value?: string | null) =>
   (value ?? '').trim().replace(/\s+/g, ' ');
@@ -150,9 +188,7 @@ export class GuestService {
     const firstName = clean(body.firstName);
     const lastName = clean(body.lastName);
     const middleName = clean(body.middleName) || null;
-    if (!firstName || !lastName) {
-      throw new BadRequestException('First and last name are required.');
-    }
+    assertName(firstName, middleName, lastName);
 
     if (wedding.limit === 0) {
       throw new ForbiddenException('Upgrade your plan to manage guests.');
@@ -198,9 +234,7 @@ export class GuestService {
       body.middleName === undefined
         ? guest.middleName
         : clean(body.middleName) || null;
-    if (!firstName || !lastName) {
-      throw new BadRequestException('First and last name are required.');
-    }
+    assertName(firstName ?? '', middleName, lastName ?? '');
 
     return this.prismaService.invitationGuestGroup.update({
       where: { id },
@@ -225,7 +259,7 @@ export class GuestService {
   /** Manually ties a guest to the responder or one companion of an RSVP. */
   async link(uniqueId: string, userId: number, id: number, body: LinkGuestDto) {
     const wedding = await this.wedding(uniqueId, userId);
-    await this.ownedGuest(wedding.id, id);
+    const guest = await this.ownedGuest(wedding.id, id);
 
     const isCompanion = body.as === 'companion';
     if (isCompanion && !Number.isInteger(body.companionIndex)) {
@@ -250,11 +284,50 @@ export class GuestService {
       where: { invitationId: wedding.id, ...link },
       data: NO_LINK,
     });
+    // Choosing someone by hand overrides an earlier "Not this reply".
+    const rejected = refsOf(guest.rejectedMatches);
+    const kept = rejected.filter((ref) => !sameRef(ref, refOf(body)));
     await this.prismaService.invitationGuestGroup.update({
       where: { id },
-      data: link,
+      data: {
+        ...link,
+        ...(kept.length !== rejected.length && { rejectedMatches: kept }),
+      },
     });
     return { linked: true };
+  }
+
+  /**
+   * "Not this reply": the name matched, but it is someone else. The person is
+   * remembered so automatic matching never pairs them with this guest again.
+   */
+  async reject(
+    uniqueId: string,
+    userId: number,
+    id: number,
+    body: LinkGuestDto,
+  ) {
+    const wedding = await this.wedding(uniqueId, userId);
+    const guest = await this.ownedGuest(wedding.id, id);
+    const ref = refOf(body);
+    const rejected = refsOf(guest.rejectedMatches).filter(
+      (other) => !sameRef(other, ref),
+    );
+    const linkedToThem =
+      guest.linkedRsvpId !== null &&
+      sameRef(ref, {
+        rsvpId: guest.linkedRsvpId,
+        as: guest.linkedAs ?? 'main',
+        companionIndex: guest.linkedCompanionIndex,
+      });
+    await this.prismaService.invitationGuestGroup.update({
+      where: { id },
+      data: {
+        rejectedMatches: [...rejected, ref],
+        ...(linkedToThem && NO_LINK),
+      },
+    });
+    return { rejected: true };
   }
 
   async unlink(uniqueId: string, userId: number, id: number) {

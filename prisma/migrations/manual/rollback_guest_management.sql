@@ -9,7 +9,8 @@ ALTER TABLE `InvitationGuestGroup`
   DROP COLUMN `lastName`,
   DROP COLUMN `linkedRsvpId`,
   DROP COLUMN `linkedAs`,
-  DROP COLUMN `linkedCompanionIndex`;
+  DROP COLUMN `linkedCompanionIndex`,
+  DROP COLUMN `rejectedMatches`;
 
 ALTER TABLE `InvitationRSVP`
   DROP COLUMN `firstName`,

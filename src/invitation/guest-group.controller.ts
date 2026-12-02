@@ -105,6 +105,17 @@ export class GuestGroupController {
     return this.guestService.link(uniqueId, req.user.id, Number(id), body);
   }
 
+  @Put(':uniqueId/guest-groups/:id/reject-match')
+  @UseGuards(JwtAuthGuard)
+  rejectMatch(
+    @Param('uniqueId') uniqueId: string,
+    @Param('id') id: string,
+    @Body() body: LinkGuestDto,
+    @Req() req,
+  ) {
+    return this.guestService.reject(uniqueId, req.user.id, Number(id), body);
+  }
+
   @Delete(':uniqueId/guest-groups/:id/unlink-rsvp')
   @UseGuards(JwtAuthGuard)
   unlinkRsvp(

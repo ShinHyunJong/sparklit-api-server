@@ -465,6 +465,7 @@ model InvitationGuestGroup {
   linkedRsvpId             Int?                             @db.UnsignedInt
   linkedAs                 String?                          @db.VarChar(10)
   linkedCompanionIndex     Int?
+  rejectedMatches          Json?
   linkedRsvp               InvitationRSVP?                  @relation("GuestLinkedRsvp", fields: [linkedRsvpId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "fk_guest_linked_rsvp")
   InvitationRSVP           InvitationRSVP[]
   InvitationSeatAssignment InvitationSeatAssignment?

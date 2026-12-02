@@ -21,6 +21,7 @@ ALTER TABLE `InvitationGuestGroup`
   ADD COLUMN `linkedRsvpId`         INT UNSIGNED NULL,
   ADD COLUMN `linkedAs`             VARCHAR(10) NULL,
   ADD COLUMN `linkedCompanionIndex` INT NULL,
+  ADD COLUMN `rejectedMatches`      JSON NULL,
   ADD INDEX `idx_guest_linked_rsvp` (`linkedRsvpId`),
   ADD CONSTRAINT `fk_guest_linked_rsvp`
     FOREIGN KEY (`linkedRsvpId`) REFERENCES `InvitationRSVP`(`id`)

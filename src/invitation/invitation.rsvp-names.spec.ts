@@ -124,6 +124,19 @@ describe('InvitationService — RSVP name parts', () => {
       expect(data.companionList ?? null).toBeNull();
     });
 
+    it('rejects a name too long for the name column', async () => {
+      const long = 'A'.repeat(50);
+      await expect(
+        service.postRSVP('orig-uid', {
+          ...base,
+          firstName: long,
+          middleName: long,
+          lastName: long,
+        } as any),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(fakePrisma.invitationRSVP.create).not.toHaveBeenCalled();
+    });
+
     it('rejects a response without any name', async () => {
       await expect(
         service.postRSVP('orig-uid', { ...base, firstName: 'Maria' } as any),

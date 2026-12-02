@@ -27250,6 +27250,7 @@ export namespace Prisma {
     linkedRsvpId: number
     linkedAs: number
     linkedCompanionIndex: number
+    rejectedMatches: number
     _all: number
   }
 
@@ -27337,6 +27338,7 @@ export namespace Prisma {
     linkedRsvpId?: true
     linkedAs?: true
     linkedCompanionIndex?: true
+    rejectedMatches?: true
     _all?: true
   }
 
@@ -27447,6 +27449,7 @@ export namespace Prisma {
     linkedRsvpId: number | null
     linkedAs: string | null
     linkedCompanionIndex: number | null
+    rejectedMatches: JsonValue | null
     _count: InvitationGuestGroupCountAggregateOutputType | null
     _avg: InvitationGuestGroupAvgAggregateOutputType | null
     _sum: InvitationGuestGroupSumAggregateOutputType | null
@@ -27489,6 +27492,7 @@ export namespace Prisma {
     linkedRsvpId?: boolean
     linkedAs?: boolean
     linkedCompanionIndex?: boolean
+    rejectedMatches?: boolean
     Invitation?: boolean | InvitationDefaultArgs<ExtArgs>
     linkedRsvp?: boolean | InvitationGuestGroup$linkedRsvpArgs<ExtArgs>
     InvitationRSVP?: boolean | InvitationGuestGroup$InvitationRSVPArgs<ExtArgs>
@@ -27519,9 +27523,10 @@ export namespace Prisma {
     linkedRsvpId?: boolean
     linkedAs?: boolean
     linkedCompanionIndex?: boolean
+    rejectedMatches?: boolean
   }
 
-  export type InvitationGuestGroupOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invitationId" | "name" | "password" | "side" | "maxPax" | "rsvpTitle" | "layoutOverride" | "rsvpStatus" | "rsvpAt" | "memo" | "order" | "createdAt" | "updatedAt" | "firstName" | "middleName" | "lastName" | "linkedRsvpId" | "linkedAs" | "linkedCompanionIndex", ExtArgs["result"]["invitationGuestGroup"]>
+  export type InvitationGuestGroupOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invitationId" | "name" | "password" | "side" | "maxPax" | "rsvpTitle" | "layoutOverride" | "rsvpStatus" | "rsvpAt" | "memo" | "order" | "createdAt" | "updatedAt" | "firstName" | "middleName" | "lastName" | "linkedRsvpId" | "linkedAs" | "linkedCompanionIndex" | "rejectedMatches", ExtArgs["result"]["invitationGuestGroup"]>
   export type InvitationGuestGroupInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Invitation?: boolean | InvitationDefaultArgs<ExtArgs>
     linkedRsvp?: boolean | InvitationGuestGroup$linkedRsvpArgs<ExtArgs>
@@ -27559,6 +27564,7 @@ export namespace Prisma {
       linkedRsvpId: number | null
       linkedAs: string | null
       linkedCompanionIndex: number | null
+      rejectedMatches: Prisma.JsonValue | null
     }, ExtArgs["result"]["invitationGuestGroup"]>
     composites: {}
   }
@@ -27952,6 +27958,7 @@ export namespace Prisma {
     readonly linkedRsvpId: FieldRef<"InvitationGuestGroup", 'Int'>
     readonly linkedAs: FieldRef<"InvitationGuestGroup", 'String'>
     readonly linkedCompanionIndex: FieldRef<"InvitationGuestGroup", 'Int'>
+    readonly rejectedMatches: FieldRef<"InvitationGuestGroup", 'Json'>
   }
     
 
@@ -31844,7 +31851,8 @@ export namespace Prisma {
     lastName: 'lastName',
     linkedRsvpId: 'linkedRsvpId',
     linkedAs: 'linkedAs',
-    linkedCompanionIndex: 'linkedCompanionIndex'
+    linkedCompanionIndex: 'linkedCompanionIndex',
+    rejectedMatches: 'rejectedMatches'
   };
 
   export type InvitationGuestGroupScalarFieldEnum = (typeof InvitationGuestGroupScalarFieldEnum)[keyof typeof InvitationGuestGroupScalarFieldEnum]
@@ -34437,6 +34445,7 @@ export namespace Prisma {
     linkedRsvpId?: IntNullableFilter<"InvitationGuestGroup"> | number | null
     linkedAs?: StringNullableFilter<"InvitationGuestGroup"> | string | null
     linkedCompanionIndex?: IntNullableFilter<"InvitationGuestGroup"> | number | null
+    rejectedMatches?: JsonNullableFilter<"InvitationGuestGroup">
     Invitation?: XOR<InvitationScalarRelationFilter, InvitationWhereInput>
     linkedRsvp?: XOR<InvitationRSVPNullableScalarRelationFilter, InvitationRSVPWhereInput> | null
     InvitationRSVP?: InvitationRSVPListRelationFilter
@@ -34464,6 +34473,7 @@ export namespace Prisma {
     linkedRsvpId?: SortOrderInput | SortOrder
     linkedAs?: SortOrderInput | SortOrder
     linkedCompanionIndex?: SortOrderInput | SortOrder
+    rejectedMatches?: SortOrderInput | SortOrder
     Invitation?: InvitationOrderByWithRelationInput
     linkedRsvp?: InvitationRSVPOrderByWithRelationInput
     InvitationRSVP?: InvitationRSVPOrderByRelationAggregateInput
@@ -34495,6 +34505,7 @@ export namespace Prisma {
     linkedRsvpId?: IntNullableFilter<"InvitationGuestGroup"> | number | null
     linkedAs?: StringNullableFilter<"InvitationGuestGroup"> | string | null
     linkedCompanionIndex?: IntNullableFilter<"InvitationGuestGroup"> | number | null
+    rejectedMatches?: JsonNullableFilter<"InvitationGuestGroup">
     Invitation?: XOR<InvitationScalarRelationFilter, InvitationWhereInput>
     linkedRsvp?: XOR<InvitationRSVPNullableScalarRelationFilter, InvitationRSVPWhereInput> | null
     InvitationRSVP?: InvitationRSVPListRelationFilter
@@ -34522,6 +34533,7 @@ export namespace Prisma {
     linkedRsvpId?: SortOrderInput | SortOrder
     linkedAs?: SortOrderInput | SortOrder
     linkedCompanionIndex?: SortOrderInput | SortOrder
+    rejectedMatches?: SortOrderInput | SortOrder
     _count?: InvitationGuestGroupCountOrderByAggregateInput
     _avg?: InvitationGuestGroupAvgOrderByAggregateInput
     _max?: InvitationGuestGroupMaxOrderByAggregateInput
@@ -34553,6 +34565,7 @@ export namespace Prisma {
     linkedRsvpId?: IntNullableWithAggregatesFilter<"InvitationGuestGroup"> | number | null
     linkedAs?: StringNullableWithAggregatesFilter<"InvitationGuestGroup"> | string | null
     linkedCompanionIndex?: IntNullableWithAggregatesFilter<"InvitationGuestGroup"> | number | null
+    rejectedMatches?: JsonNullableWithAggregatesFilter<"InvitationGuestGroup">
   }
 
   export type InvitationSeatAssignmentWhereInput = {
@@ -37087,6 +37100,7 @@ export namespace Prisma {
     lastName?: string | null
     linkedAs?: string | null
     linkedCompanionIndex?: number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     Invitation: InvitationCreateNestedOneWithoutInvitationGuestGroupInput
     linkedRsvp?: InvitationRSVPCreateNestedOneWithoutLinkedGuestsInput
     InvitationRSVP?: InvitationRSVPCreateNestedManyWithoutInvitationGuestGroupInput
@@ -37114,6 +37128,7 @@ export namespace Prisma {
     linkedRsvpId?: number | null
     linkedAs?: string | null
     linkedCompanionIndex?: number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     InvitationRSVP?: InvitationRSVPUncheckedCreateNestedManyWithoutInvitationGuestGroupInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedCreateNestedOneWithoutInvitationGuestGroupInput
   }
@@ -37136,6 +37151,7 @@ export namespace Prisma {
     lastName?: NullableStringFieldUpdateOperationsInput | string | null
     linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
     linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     Invitation?: InvitationUpdateOneRequiredWithoutInvitationGuestGroupNestedInput
     linkedRsvp?: InvitationRSVPUpdateOneWithoutLinkedGuestsNestedInput
     InvitationRSVP?: InvitationRSVPUpdateManyWithoutInvitationGuestGroupNestedInput
@@ -37163,6 +37179,7 @@ export namespace Prisma {
     linkedRsvpId?: NullableIntFieldUpdateOperationsInput | number | null
     linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
     linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     InvitationRSVP?: InvitationRSVPUncheckedUpdateManyWithoutInvitationGuestGroupNestedInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedUpdateOneWithoutInvitationGuestGroupNestedInput
   }
@@ -37188,6 +37205,7 @@ export namespace Prisma {
     linkedRsvpId?: number | null
     linkedAs?: string | null
     linkedCompanionIndex?: number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationGuestGroupUpdateManyMutationInput = {
@@ -37208,6 +37226,7 @@ export namespace Prisma {
     lastName?: NullableStringFieldUpdateOperationsInput | string | null
     linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
     linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationGuestGroupUncheckedUpdateManyInput = {
@@ -37231,6 +37250,7 @@ export namespace Prisma {
     linkedRsvpId?: NullableIntFieldUpdateOperationsInput | number | null
     linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
     linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationSeatAssignmentCreateInput = {
@@ -39461,6 +39481,7 @@ export namespace Prisma {
     linkedRsvpId?: SortOrder
     linkedAs?: SortOrder
     linkedCompanionIndex?: SortOrder
+    rejectedMatches?: SortOrder
   }
 
   export type InvitationGuestGroupAvgOrderByAggregateInput = {
@@ -42292,6 +42313,7 @@ export namespace Prisma {
     lastName?: string | null
     linkedAs?: string | null
     linkedCompanionIndex?: number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     linkedRsvp?: InvitationRSVPCreateNestedOneWithoutLinkedGuestsInput
     InvitationRSVP?: InvitationRSVPCreateNestedManyWithoutInvitationGuestGroupInput
     InvitationSeatAssignment?: InvitationSeatAssignmentCreateNestedOneWithoutInvitationGuestGroupInput
@@ -42317,6 +42339,7 @@ export namespace Prisma {
     linkedRsvpId?: number | null
     linkedAs?: string | null
     linkedCompanionIndex?: number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     InvitationRSVP?: InvitationRSVPUncheckedCreateNestedManyWithoutInvitationGuestGroupInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedCreateNestedOneWithoutInvitationGuestGroupInput
   }
@@ -42879,6 +42902,7 @@ export namespace Prisma {
     linkedRsvpId?: IntNullableFilter<"InvitationGuestGroup"> | number | null
     linkedAs?: StringNullableFilter<"InvitationGuestGroup"> | string | null
     linkedCompanionIndex?: IntNullableFilter<"InvitationGuestGroup"> | number | null
+    rejectedMatches?: JsonNullableFilter<"InvitationGuestGroup">
   }
 
   export type InvitationOrderUpsertWithWhereUniqueWithoutInvitationInput = {
@@ -44866,6 +44890,7 @@ export namespace Prisma {
     lastName?: string | null
     linkedAs?: string | null
     linkedCompanionIndex?: number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     Invitation: InvitationCreateNestedOneWithoutInvitationGuestGroupInput
     InvitationRSVP?: InvitationRSVPCreateNestedManyWithoutInvitationGuestGroupInput
     InvitationSeatAssignment?: InvitationSeatAssignmentCreateNestedOneWithoutInvitationGuestGroupInput
@@ -44891,6 +44916,7 @@ export namespace Prisma {
     lastName?: string | null
     linkedAs?: string | null
     linkedCompanionIndex?: number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     InvitationRSVP?: InvitationRSVPUncheckedCreateNestedManyWithoutInvitationGuestGroupInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedCreateNestedOneWithoutInvitationGuestGroupInput
   }
@@ -44923,6 +44949,7 @@ export namespace Prisma {
     lastName?: string | null
     linkedAs?: string | null
     linkedCompanionIndex?: number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     Invitation: InvitationCreateNestedOneWithoutInvitationGuestGroupInput
     linkedRsvp?: InvitationRSVPCreateNestedOneWithoutLinkedGuestsInput
     InvitationSeatAssignment?: InvitationSeatAssignmentCreateNestedOneWithoutInvitationGuestGroupInput
@@ -44949,6 +44976,7 @@ export namespace Prisma {
     linkedRsvpId?: number | null
     linkedAs?: string | null
     linkedCompanionIndex?: number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedCreateNestedOneWithoutInvitationGuestGroupInput
   }
 
@@ -45248,6 +45276,7 @@ export namespace Prisma {
     lastName?: NullableStringFieldUpdateOperationsInput | string | null
     linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
     linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     Invitation?: InvitationUpdateOneRequiredWithoutInvitationGuestGroupNestedInput
     linkedRsvp?: InvitationRSVPUpdateOneWithoutLinkedGuestsNestedInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUpdateOneWithoutInvitationGuestGroupNestedInput
@@ -45274,6 +45303,7 @@ export namespace Prisma {
     linkedRsvpId?: NullableIntFieldUpdateOperationsInput | number | null
     linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
     linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedUpdateOneWithoutInvitationGuestGroupNestedInput
   }
 
@@ -49781,6 +49811,7 @@ export namespace Prisma {
     lastName?: string | null
     linkedAs?: string | null
     linkedCompanionIndex?: number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     Invitation: InvitationCreateNestedOneWithoutInvitationGuestGroupInput
     linkedRsvp?: InvitationRSVPCreateNestedOneWithoutLinkedGuestsInput
     InvitationRSVP?: InvitationRSVPCreateNestedManyWithoutInvitationGuestGroupInput
@@ -49807,6 +49838,7 @@ export namespace Prisma {
     linkedRsvpId?: number | null
     linkedAs?: string | null
     linkedCompanionIndex?: number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     InvitationRSVP?: InvitationRSVPUncheckedCreateNestedManyWithoutInvitationGuestGroupInput
   }
 
@@ -49868,6 +49900,7 @@ export namespace Prisma {
     lastName?: NullableStringFieldUpdateOperationsInput | string | null
     linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
     linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     Invitation?: InvitationUpdateOneRequiredWithoutInvitationGuestGroupNestedInput
     linkedRsvp?: InvitationRSVPUpdateOneWithoutLinkedGuestsNestedInput
     InvitationRSVP?: InvitationRSVPUpdateManyWithoutInvitationGuestGroupNestedInput
@@ -49894,6 +49927,7 @@ export namespace Prisma {
     linkedRsvpId?: NullableIntFieldUpdateOperationsInput | number | null
     linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
     linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     InvitationRSVP?: InvitationRSVPUncheckedUpdateManyWithoutInvitationGuestGroupNestedInput
   }
 
@@ -51369,6 +51403,7 @@ export namespace Prisma {
     linkedRsvpId?: number | null
     linkedAs?: string | null
     linkedCompanionIndex?: number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationOrderCreateManyInvitationInput = {
@@ -51638,6 +51673,7 @@ export namespace Prisma {
     lastName?: NullableStringFieldUpdateOperationsInput | string | null
     linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
     linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     linkedRsvp?: InvitationRSVPUpdateOneWithoutLinkedGuestsNestedInput
     InvitationRSVP?: InvitationRSVPUpdateManyWithoutInvitationGuestGroupNestedInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUpdateOneWithoutInvitationGuestGroupNestedInput
@@ -51663,6 +51699,7 @@ export namespace Prisma {
     linkedRsvpId?: NullableIntFieldUpdateOperationsInput | number | null
     linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
     linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     InvitationRSVP?: InvitationRSVPUncheckedUpdateManyWithoutInvitationGuestGroupNestedInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedUpdateOneWithoutInvitationGuestGroupNestedInput
   }
@@ -51687,6 +51724,7 @@ export namespace Prisma {
     linkedRsvpId?: NullableIntFieldUpdateOperationsInput | number | null
     linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
     linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationOrderUpdateWithoutInvitationInput = {
@@ -52089,6 +52127,7 @@ export namespace Prisma {
     lastName?: string | null
     linkedAs?: string | null
     linkedCompanionIndex?: number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationGuestGroupUpdateWithoutLinkedRsvpInput = {
@@ -52109,6 +52148,7 @@ export namespace Prisma {
     lastName?: NullableStringFieldUpdateOperationsInput | string | null
     linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
     linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     Invitation?: InvitationUpdateOneRequiredWithoutInvitationGuestGroupNestedInput
     InvitationRSVP?: InvitationRSVPUpdateManyWithoutInvitationGuestGroupNestedInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUpdateOneWithoutInvitationGuestGroupNestedInput
@@ -52134,6 +52174,7 @@ export namespace Prisma {
     lastName?: NullableStringFieldUpdateOperationsInput | string | null
     linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
     linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
     InvitationRSVP?: InvitationRSVPUncheckedUpdateManyWithoutInvitationGuestGroupNestedInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedUpdateOneWithoutInvitationGuestGroupNestedInput
   }
@@ -52158,6 +52199,7 @@ export namespace Prisma {
     lastName?: NullableStringFieldUpdateOperationsInput | string | null
     linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
     linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    rejectedMatches?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationRSVPCreateManySubInput = {

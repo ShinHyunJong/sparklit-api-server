@@ -1145,6 +1145,13 @@ export class InvitationService {
     const companions = (body.companionList ?? [])
       .map((companion) => this.nameParts(companion))
       .filter(Boolean);
+    // `name` is VARCHAR(100); three 50-character parts could overflow it.
+    const tooLong = [guestName, ...companions.map((c) => fullName(c))].some(
+      (name) => name.length > 100,
+    );
+    if (tooLong) {
+      throw new BadRequestException('That name is too long.');
+    }
 
     if (wedding.billingStatus !== 'PAID') {
       const currentCount = wedding._count?.invitationRSVP ?? 0;

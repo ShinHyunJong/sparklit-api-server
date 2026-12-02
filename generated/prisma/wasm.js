@@ -466,7 +466,8 @@ exports.Prisma.InvitationGuestGroupScalarFieldEnum = {
   lastName: 'lastName',
   linkedRsvpId: 'linkedRsvpId',
   linkedAs: 'linkedAs',
-  linkedCompanionIndex: 'linkedCompanionIndex'
+  linkedCompanionIndex: 'linkedCompanionIndex',
+  rejectedMatches: 'rejectedMatches'
 };
 
 exports.Prisma.InvitationSeatAssignmentScalarFieldEnum = {

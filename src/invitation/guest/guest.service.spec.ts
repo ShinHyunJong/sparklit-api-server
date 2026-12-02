@@ -382,4 +382,87 @@ describe('GuestService', () => {
     );
     expect(fakePrisma.invitationGuestGroup.delete).not.toHaveBeenCalled();
   });
+
+  describe('review fixes', () => {
+    const long = 'A'.repeat(50);
+
+    it('rejects a name whose joined form does not fit the name column', async () => {
+      await expect(
+        service.create('orig', 42, {
+          firstName: long,
+          middleName: long,
+          lastName: long,
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(fakePrisma.invitationGuestGroup.create).not.toHaveBeenCalled();
+    });
+
+    it('rejects a name with nothing to match on', async () => {
+      await expect(
+        service.create('orig', 42, { firstName: '.', lastName: 'Santos' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('reject remembers the person and drops a manual link to them', async () => {
+      fakePrisma.invitationGuestGroup.findFirst.mockResolvedValue(
+        guestRow({
+          linkedRsvpId: 100,
+          linkedAs: 'main',
+          rejectedMatches: [{ rsvpId: 7, as: 'companion', companionIndex: 1 }],
+        }),
+      );
+
+      await service.reject('orig', 42, 10, { rsvpId: 100, as: 'main' });
+
+      expect(fakePrisma.invitationGuestGroup.update).toHaveBeenCalledWith({
+        where: { id: 10 },
+        data: {
+          rejectedMatches: [
+            { rsvpId: 7, as: 'companion', companionIndex: 1 },
+            { rsvpId: 100, as: 'main', companionIndex: null },
+          ],
+          linkedRsvpId: null,
+          linkedAs: null,
+          linkedCompanionIndex: null,
+        },
+      });
+    });
+
+    it('reject keeps a manual link to someone else', async () => {
+      fakePrisma.invitationGuestGroup.findFirst.mockResolvedValue(
+        guestRow({ linkedRsvpId: 55, linkedAs: 'main' }),
+      );
+      await service.reject('orig', 42, 10, { rsvpId: 100, as: 'main' });
+      expect(fakePrisma.invitationGuestGroup.update).toHaveBeenCalledWith({
+        where: { id: 10 },
+        data: {
+          rejectedMatches: [{ rsvpId: 100, as: 'main', companionIndex: null }],
+        },
+      });
+    });
+
+    it('linking a person by hand forgets that they were rejected', async () => {
+      fakePrisma.invitationGuestGroup.findFirst.mockResolvedValue(
+        guestRow({
+          rejectedMatches: [
+            { rsvpId: 100, as: 'main', companionIndex: null },
+            { rsvpId: 7, as: 'main', companionIndex: null },
+          ],
+        }),
+      );
+      fakePrisma.invitationRSVP.findFirst.mockResolvedValue(rsvpRow());
+
+      await service.link('orig', 42, 10, { rsvpId: 100, as: 'main' });
+
+      expect(fakePrisma.invitationGuestGroup.update).toHaveBeenCalledWith({
+        where: { id: 10 },
+        data: {
+          linkedRsvpId: 100,
+          linkedAs: 'main',
+          linkedCompanionIndex: null,
+          rejectedMatches: [{ rsvpId: 7, as: 'main', companionIndex: null }],
+        },
+      });
+    });
+  });
 });

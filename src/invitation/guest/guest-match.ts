@@ -11,6 +11,8 @@ export type GuestRow = {
   linkedRsvpId: number | null;
   linkedAs: string | null;
   linkedCompanionIndex: number | null;
+  /** `[{ rsvpId, as, companionIndex }]` the couple unmatched by hand. */
+  rejectedMatches?: unknown;
 };
 
 export type RsvpRow = {
@@ -64,7 +66,8 @@ export function normalizeName(value: string): string {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/[.,]/g, ' ')
+    .replace(/['\u2018\u2019`]/g, '')
+    .replace(/[.,\-\u2010-\u2015]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -175,6 +178,42 @@ function middleIfMatch(
   return all.slice(firstWords.length, all.length - lastWords.length).join(' ');
 }
 
+// How well a person's name fits a guest: 0 = not this guest, 1 = first and
+// last fit but the person wrote a middle name the guest row does not have,
+// 2 = nothing left unexplained. Two different middle names never fit; an
+// initial counts as the same middle name.
+function fitOf(
+  entry: { first: string; middle: string; last: string },
+  person: Candidate,
+): number {
+  const middle = middleIfMatch(entry.first, entry.last, person);
+  if (middle === null) return 0;
+  if (!middle) return 2;
+  if (!entry.middle) return 1;
+  return middle.startsWith(entry.middle) || entry.middle.startsWith(middle)
+    ? 2
+    : 0;
+}
+
+/** People the couple said are not this guest ("Not this reply"). */
+function rejectedKeys(guest: GuestRow): Set<string> {
+  const list = Array.isArray(guest.rejectedMatches)
+    ? guest.rejectedMatches
+    : [];
+  return new Set(
+    list
+      .filter((item) => item && typeof item === 'object')
+      .map((item: any) =>
+        keyOf({
+          rsvpId: Number(item.rsvpId),
+          as: item.as === 'companion' ? 'companion' : 'main',
+          companionIndex:
+            item.as === 'companion' ? Number(item.companionIndex) : null,
+        }),
+      ),
+  );
+}
+
 const keyOf = (person: Pick<Person, 'rsvpId' | 'as' | 'companionIndex'>) =>
   `${person.rsvpId}:${person.as}:${person.companionIndex ?? ''}`;
 
@@ -224,33 +263,28 @@ export function matchGuests(
     matches.set(guest.id, { ...toPerson(person), manual: true });
   }
 
-  // 2. Automatic matches, per group of guests sharing first + last name.
-  const groups = new Map<string, typeof named>();
-  for (const entry of named) {
-    if (matches.has(entry.guest.id)) continue;
-    const key = `${entry.first}|${entry.last}`;
-    groups.set(key, [...(groups.get(key) ?? []), entry]);
-  }
-
-  for (const group of groups.values()) {
-    const namesakes = group.length > 1;
-    for (const entry of group) {
-      // Namesakes are only told apart by a middle name that is theirs alone.
-      if (namesakes) {
-        if (!entry.middle) continue;
-        if (group.filter((other) => other.middle === entry.middle).length > 1)
-          continue;
+  // 2. Automatic matches, one person at a time (newest response first, so
+  // a guest who replied twice shows the latest). A person goes to the guest
+  // their name fits best, and to nobody when two guests fit equally well.
+  for (const person of candidates) {
+    const key = keyOf(person);
+    if (taken.has(key)) continue;
+    let best = 0;
+    let fits: typeof named = [];
+    for (const entry of named) {
+      if (matches.has(entry.guest.id)) continue;
+      if (rejectedKeys(entry.guest).has(key)) continue;
+      const fit = fitOf(entry, person);
+      if (fit > best) {
+        best = fit;
+        fits = [entry];
+      } else if (fit === best && fit > 0) {
+        fits.push(entry);
       }
-      const person = candidates.find((candidateRow) => {
-        if (taken.has(keyOf(candidateRow))) return false;
-        const middle = middleIfMatch(entry.first, entry.last, candidateRow);
-        if (middle === null) return false;
-        return !namesakes || middle === entry.middle;
-      });
-      if (!person) continue;
-      taken.add(keyOf(person));
-      matches.set(entry.guest.id, { ...toPerson(person), manual: false });
     }
+    if (fits.length !== 1) continue;
+    taken.add(key);
+    matches.set(fits[0].guest.id, { ...toPerson(person), manual: false });
   }
 
   const unmatched = candidates
