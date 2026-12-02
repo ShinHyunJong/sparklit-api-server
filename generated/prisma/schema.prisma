@@ -218,24 +218,29 @@ model InvitationCoverPhoto {
 }
 
 model InvitationRSVP {
-  id                   Int                   @id @default(autoincrement()) @db.UnsignedInt
-  invitationId         Int?                  @db.UnsignedInt
-  guestGroupId         Int?                  @db.UnsignedInt
-  side                 String?               @db.VarChar(10)
-  name                 String?               @db.VarChar(100)
-  guestNameList        String?               @db.Text
-  email                String?               @db.VarChar(255)
-  phone                String?               @db.VarChar(20)
-  remark               String?               @db.Text
-  food                 String?               @db.Text
+  id                   Int                    @id @default(autoincrement()) @db.UnsignedInt
+  invitationId         Int?                   @db.UnsignedInt
+  guestGroupId         Int?                   @db.UnsignedInt
+  side                 String?                @db.VarChar(10)
+  name                 String?                @db.VarChar(100)
+  guestNameList        String?                @db.Text
+  email                String?                @db.VarChar(255)
+  phone                String?                @db.VarChar(20)
+  remark               String?                @db.Text
+  food                 String?                @db.Text
   pax                  Int?
   attending            Boolean?
-  createdAt            DateTime?             @default(now()) @db.Timestamp(0)
-  invitation           Invitation?           @relation(fields: [invitationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "InvitationRSVP_ibfk_1")
-  subId                Int?                  @db.UnsignedInt
-  subTitle             String?               @db.VarChar(100)
-  InvitationGuestGroup InvitationGuestGroup? @relation(fields: [guestGroupId], references: [id], onUpdate: NoAction, map: "fk_rsvp_guest_group")
-  sub                  InvitationSub?        @relation(fields: [subId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "fk_rsvp_sub")
+  createdAt            DateTime?              @default(now()) @db.Timestamp(0)
+  invitation           Invitation?            @relation(fields: [invitationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "InvitationRSVP_ibfk_1")
+  subId                Int?                   @db.UnsignedInt
+  subTitle             String?                @db.VarChar(100)
+  firstName            String?                @db.VarChar(50)
+  middleName           String?                @db.VarChar(50)
+  lastName             String?                @db.VarChar(50)
+  companionList        Json?
+  linkedGuests         InvitationGuestGroup[] @relation("GuestLinkedRsvp")
+  InvitationGuestGroup InvitationGuestGroup?  @relation(fields: [guestGroupId], references: [id], onUpdate: NoAction, map: "fk_rsvp_guest_group")
+  sub                  InvitationSub?         @relation(fields: [subId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "fk_rsvp_sub")
 
   @@index([invitationId], map: "invitationId")
   @@index([guestGroupId], map: "idx_rsvp_guest_group")
@@ -452,11 +457,21 @@ model InvitationGuestGroup {
   createdAt                DateTime?                        @default(now()) @db.DateTime(0)
   updatedAt                DateTime?                        @default(now()) @db.DateTime(0)
   Invitation               Invitation                       @relation(fields: [invitationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_guest_group_invitation")
+  // A guest of the wedding: name parts for matching, and an optional manual
+  // link to a person in an RSVP (the responder or one of the companions).
+  firstName                String?                          @db.VarChar(50)
+  middleName               String?                          @db.VarChar(50)
+  lastName                 String?                          @db.VarChar(50)
+  linkedRsvpId             Int?                             @db.UnsignedInt
+  linkedAs                 String?                          @db.VarChar(10)
+  linkedCompanionIndex     Int?
+  linkedRsvp               InvitationRSVP?                  @relation("GuestLinkedRsvp", fields: [linkedRsvpId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "fk_guest_linked_rsvp")
   InvitationRSVP           InvitationRSVP[]
   InvitationSeatAssignment InvitationSeatAssignment?
 
   @@index([invitationId], map: "idx_guest_group_invitation")
   @@index([invitationId, password], map: "idx_guest_group_password")
+  @@index([linkedRsvpId], map: "idx_guest_linked_rsvp")
 }
 
 model InvitationSeatAssignment {

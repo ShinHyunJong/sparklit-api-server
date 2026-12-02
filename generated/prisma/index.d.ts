@@ -3294,6 +3294,37 @@ export namespace Prisma {
 
 
   /**
+   * Count Type InvitationRSVPCountOutputType
+   */
+
+  export type InvitationRSVPCountOutputType = {
+    linkedGuests: number
+  }
+
+  export type InvitationRSVPCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    linkedGuests?: boolean | InvitationRSVPCountOutputTypeCountLinkedGuestsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * InvitationRSVPCountOutputType without action
+   */
+  export type InvitationRSVPCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvitationRSVPCountOutputType
+     */
+    select?: InvitationRSVPCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * InvitationRSVPCountOutputType without action
+   */
+  export type InvitationRSVPCountOutputTypeCountLinkedGuestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvitationGuestGroupWhereInput
+  }
+
+
+  /**
    * Count Type InvitationSubCountOutputType
    */
 
@@ -12123,6 +12154,9 @@ export namespace Prisma {
     createdAt: Date | null
     subId: number | null
     subTitle: string | null
+    firstName: string | null
+    middleName: string | null
+    lastName: string | null
   }
 
   export type InvitationRSVPMaxAggregateOutputType = {
@@ -12141,6 +12175,9 @@ export namespace Prisma {
     createdAt: Date | null
     subId: number | null
     subTitle: string | null
+    firstName: string | null
+    middleName: string | null
+    lastName: string | null
   }
 
   export type InvitationRSVPCountAggregateOutputType = {
@@ -12159,6 +12196,10 @@ export namespace Prisma {
     createdAt: number
     subId: number
     subTitle: number
+    firstName: number
+    middleName: number
+    lastName: number
+    companionList: number
     _all: number
   }
 
@@ -12195,6 +12236,9 @@ export namespace Prisma {
     createdAt?: true
     subId?: true
     subTitle?: true
+    firstName?: true
+    middleName?: true
+    lastName?: true
   }
 
   export type InvitationRSVPMaxAggregateInputType = {
@@ -12213,6 +12257,9 @@ export namespace Prisma {
     createdAt?: true
     subId?: true
     subTitle?: true
+    firstName?: true
+    middleName?: true
+    lastName?: true
   }
 
   export type InvitationRSVPCountAggregateInputType = {
@@ -12231,6 +12278,10 @@ export namespace Prisma {
     createdAt?: true
     subId?: true
     subTitle?: true
+    firstName?: true
+    middleName?: true
+    lastName?: true
+    companionList?: true
     _all?: true
   }
 
@@ -12336,6 +12387,10 @@ export namespace Prisma {
     createdAt: Date | null
     subId: number | null
     subTitle: string | null
+    firstName: string | null
+    middleName: string | null
+    lastName: string | null
+    companionList: JsonValue | null
     _count: InvitationRSVPCountAggregateOutputType | null
     _avg: InvitationRSVPAvgAggregateOutputType | null
     _sum: InvitationRSVPSumAggregateOutputType | null
@@ -12373,9 +12428,15 @@ export namespace Prisma {
     createdAt?: boolean
     subId?: boolean
     subTitle?: boolean
+    firstName?: boolean
+    middleName?: boolean
+    lastName?: boolean
+    companionList?: boolean
     invitation?: boolean | InvitationRSVP$invitationArgs<ExtArgs>
+    linkedGuests?: boolean | InvitationRSVP$linkedGuestsArgs<ExtArgs>
     InvitationGuestGroup?: boolean | InvitationRSVP$InvitationGuestGroupArgs<ExtArgs>
     sub?: boolean | InvitationRSVP$subArgs<ExtArgs>
+    _count?: boolean | InvitationRSVPCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["invitationRSVP"]>
 
 
@@ -12396,19 +12457,26 @@ export namespace Prisma {
     createdAt?: boolean
     subId?: boolean
     subTitle?: boolean
+    firstName?: boolean
+    middleName?: boolean
+    lastName?: boolean
+    companionList?: boolean
   }
 
-  export type InvitationRSVPOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invitationId" | "guestGroupId" | "side" | "name" | "guestNameList" | "email" | "phone" | "remark" | "food" | "pax" | "attending" | "createdAt" | "subId" | "subTitle", ExtArgs["result"]["invitationRSVP"]>
+  export type InvitationRSVPOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invitationId" | "guestGroupId" | "side" | "name" | "guestNameList" | "email" | "phone" | "remark" | "food" | "pax" | "attending" | "createdAt" | "subId" | "subTitle" | "firstName" | "middleName" | "lastName" | "companionList", ExtArgs["result"]["invitationRSVP"]>
   export type InvitationRSVPInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     invitation?: boolean | InvitationRSVP$invitationArgs<ExtArgs>
+    linkedGuests?: boolean | InvitationRSVP$linkedGuestsArgs<ExtArgs>
     InvitationGuestGroup?: boolean | InvitationRSVP$InvitationGuestGroupArgs<ExtArgs>
     sub?: boolean | InvitationRSVP$subArgs<ExtArgs>
+    _count?: boolean | InvitationRSVPCountOutputTypeDefaultArgs<ExtArgs>
   }
 
   export type $InvitationRSVPPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "InvitationRSVP"
     objects: {
       invitation: Prisma.$InvitationPayload<ExtArgs> | null
+      linkedGuests: Prisma.$InvitationGuestGroupPayload<ExtArgs>[]
       InvitationGuestGroup: Prisma.$InvitationGuestGroupPayload<ExtArgs> | null
       sub: Prisma.$InvitationSubPayload<ExtArgs> | null
     }
@@ -12428,6 +12496,10 @@ export namespace Prisma {
       createdAt: Date | null
       subId: number | null
       subTitle: string | null
+      firstName: string | null
+      middleName: string | null
+      lastName: string | null
+      companionList: Prisma.JsonValue | null
     }, ExtArgs["result"]["invitationRSVP"]>
     composites: {}
   }
@@ -12769,6 +12841,7 @@ export namespace Prisma {
   export interface Prisma__InvitationRSVPClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     invitation<T extends InvitationRSVP$invitationArgs<ExtArgs> = {}>(args?: Subset<T, InvitationRSVP$invitationArgs<ExtArgs>>): Prisma__InvitationClient<$Result.GetResult<Prisma.$InvitationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    linkedGuests<T extends InvitationRSVP$linkedGuestsArgs<ExtArgs> = {}>(args?: Subset<T, InvitationRSVP$linkedGuestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvitationGuestGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     InvitationGuestGroup<T extends InvitationRSVP$InvitationGuestGroupArgs<ExtArgs> = {}>(args?: Subset<T, InvitationRSVP$InvitationGuestGroupArgs<ExtArgs>>): Prisma__InvitationGuestGroupClient<$Result.GetResult<Prisma.$InvitationGuestGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     sub<T extends InvitationRSVP$subArgs<ExtArgs> = {}>(args?: Subset<T, InvitationRSVP$subArgs<ExtArgs>>): Prisma__InvitationSubClient<$Result.GetResult<Prisma.$InvitationSubPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
@@ -12815,6 +12888,10 @@ export namespace Prisma {
     readonly createdAt: FieldRef<"InvitationRSVP", 'DateTime'>
     readonly subId: FieldRef<"InvitationRSVP", 'Int'>
     readonly subTitle: FieldRef<"InvitationRSVP", 'String'>
+    readonly firstName: FieldRef<"InvitationRSVP", 'String'>
+    readonly middleName: FieldRef<"InvitationRSVP", 'String'>
+    readonly lastName: FieldRef<"InvitationRSVP", 'String'>
+    readonly companionList: FieldRef<"InvitationRSVP", 'Json'>
   }
     
 
@@ -13174,6 +13251,30 @@ export namespace Prisma {
      */
     include?: InvitationInclude<ExtArgs> | null
     where?: InvitationWhereInput
+  }
+
+  /**
+   * InvitationRSVP.linkedGuests
+   */
+  export type InvitationRSVP$linkedGuestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvitationGuestGroup
+     */
+    select?: InvitationGuestGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvitationGuestGroup
+     */
+    omit?: InvitationGuestGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvitationGuestGroupInclude<ExtArgs> | null
+    where?: InvitationGuestGroupWhereInput
+    orderBy?: InvitationGuestGroupOrderByWithRelationInput | InvitationGuestGroupOrderByWithRelationInput[]
+    cursor?: InvitationGuestGroupWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: InvitationGuestGroupScalarFieldEnum | InvitationGuestGroupScalarFieldEnum[]
   }
 
   /**
@@ -27071,6 +27172,8 @@ export namespace Prisma {
     invitationId: number | null
     maxPax: number | null
     order: number | null
+    linkedRsvpId: number | null
+    linkedCompanionIndex: number | null
   }
 
   export type InvitationGuestGroupSumAggregateOutputType = {
@@ -27078,6 +27181,8 @@ export namespace Prisma {
     invitationId: number | null
     maxPax: number | null
     order: number | null
+    linkedRsvpId: number | null
+    linkedCompanionIndex: number | null
   }
 
   export type InvitationGuestGroupMinAggregateOutputType = {
@@ -27094,6 +27199,12 @@ export namespace Prisma {
     order: number | null
     createdAt: Date | null
     updatedAt: Date | null
+    firstName: string | null
+    middleName: string | null
+    lastName: string | null
+    linkedRsvpId: number | null
+    linkedAs: string | null
+    linkedCompanionIndex: number | null
   }
 
   export type InvitationGuestGroupMaxAggregateOutputType = {
@@ -27110,6 +27221,12 @@ export namespace Prisma {
     order: number | null
     createdAt: Date | null
     updatedAt: Date | null
+    firstName: string | null
+    middleName: string | null
+    lastName: string | null
+    linkedRsvpId: number | null
+    linkedAs: string | null
+    linkedCompanionIndex: number | null
   }
 
   export type InvitationGuestGroupCountAggregateOutputType = {
@@ -27127,6 +27244,12 @@ export namespace Prisma {
     order: number
     createdAt: number
     updatedAt: number
+    firstName: number
+    middleName: number
+    lastName: number
+    linkedRsvpId: number
+    linkedAs: number
+    linkedCompanionIndex: number
     _all: number
   }
 
@@ -27136,6 +27259,8 @@ export namespace Prisma {
     invitationId?: true
     maxPax?: true
     order?: true
+    linkedRsvpId?: true
+    linkedCompanionIndex?: true
   }
 
   export type InvitationGuestGroupSumAggregateInputType = {
@@ -27143,6 +27268,8 @@ export namespace Prisma {
     invitationId?: true
     maxPax?: true
     order?: true
+    linkedRsvpId?: true
+    linkedCompanionIndex?: true
   }
 
   export type InvitationGuestGroupMinAggregateInputType = {
@@ -27159,6 +27286,12 @@ export namespace Prisma {
     order?: true
     createdAt?: true
     updatedAt?: true
+    firstName?: true
+    middleName?: true
+    lastName?: true
+    linkedRsvpId?: true
+    linkedAs?: true
+    linkedCompanionIndex?: true
   }
 
   export type InvitationGuestGroupMaxAggregateInputType = {
@@ -27175,6 +27308,12 @@ export namespace Prisma {
     order?: true
     createdAt?: true
     updatedAt?: true
+    firstName?: true
+    middleName?: true
+    lastName?: true
+    linkedRsvpId?: true
+    linkedAs?: true
+    linkedCompanionIndex?: true
   }
 
   export type InvitationGuestGroupCountAggregateInputType = {
@@ -27192,6 +27331,12 @@ export namespace Prisma {
     order?: true
     createdAt?: true
     updatedAt?: true
+    firstName?: true
+    middleName?: true
+    lastName?: true
+    linkedRsvpId?: true
+    linkedAs?: true
+    linkedCompanionIndex?: true
     _all?: true
   }
 
@@ -27296,6 +27441,12 @@ export namespace Prisma {
     order: number | null
     createdAt: Date | null
     updatedAt: Date | null
+    firstName: string | null
+    middleName: string | null
+    lastName: string | null
+    linkedRsvpId: number | null
+    linkedAs: string | null
+    linkedCompanionIndex: number | null
     _count: InvitationGuestGroupCountAggregateOutputType | null
     _avg: InvitationGuestGroupAvgAggregateOutputType | null
     _sum: InvitationGuestGroupSumAggregateOutputType | null
@@ -27332,7 +27483,14 @@ export namespace Prisma {
     order?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    firstName?: boolean
+    middleName?: boolean
+    lastName?: boolean
+    linkedRsvpId?: boolean
+    linkedAs?: boolean
+    linkedCompanionIndex?: boolean
     Invitation?: boolean | InvitationDefaultArgs<ExtArgs>
+    linkedRsvp?: boolean | InvitationGuestGroup$linkedRsvpArgs<ExtArgs>
     InvitationRSVP?: boolean | InvitationGuestGroup$InvitationRSVPArgs<ExtArgs>
     InvitationSeatAssignment?: boolean | InvitationGuestGroup$InvitationSeatAssignmentArgs<ExtArgs>
     _count?: boolean | InvitationGuestGroupCountOutputTypeDefaultArgs<ExtArgs>
@@ -27355,11 +27513,18 @@ export namespace Prisma {
     order?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    firstName?: boolean
+    middleName?: boolean
+    lastName?: boolean
+    linkedRsvpId?: boolean
+    linkedAs?: boolean
+    linkedCompanionIndex?: boolean
   }
 
-  export type InvitationGuestGroupOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invitationId" | "name" | "password" | "side" | "maxPax" | "rsvpTitle" | "layoutOverride" | "rsvpStatus" | "rsvpAt" | "memo" | "order" | "createdAt" | "updatedAt", ExtArgs["result"]["invitationGuestGroup"]>
+  export type InvitationGuestGroupOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invitationId" | "name" | "password" | "side" | "maxPax" | "rsvpTitle" | "layoutOverride" | "rsvpStatus" | "rsvpAt" | "memo" | "order" | "createdAt" | "updatedAt" | "firstName" | "middleName" | "lastName" | "linkedRsvpId" | "linkedAs" | "linkedCompanionIndex", ExtArgs["result"]["invitationGuestGroup"]>
   export type InvitationGuestGroupInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Invitation?: boolean | InvitationDefaultArgs<ExtArgs>
+    linkedRsvp?: boolean | InvitationGuestGroup$linkedRsvpArgs<ExtArgs>
     InvitationRSVP?: boolean | InvitationGuestGroup$InvitationRSVPArgs<ExtArgs>
     InvitationSeatAssignment?: boolean | InvitationGuestGroup$InvitationSeatAssignmentArgs<ExtArgs>
     _count?: boolean | InvitationGuestGroupCountOutputTypeDefaultArgs<ExtArgs>
@@ -27369,6 +27534,7 @@ export namespace Prisma {
     name: "InvitationGuestGroup"
     objects: {
       Invitation: Prisma.$InvitationPayload<ExtArgs>
+      linkedRsvp: Prisma.$InvitationRSVPPayload<ExtArgs> | null
       InvitationRSVP: Prisma.$InvitationRSVPPayload<ExtArgs>[]
       InvitationSeatAssignment: Prisma.$InvitationSeatAssignmentPayload<ExtArgs> | null
     }
@@ -27387,6 +27553,12 @@ export namespace Prisma {
       order: number | null
       createdAt: Date | null
       updatedAt: Date | null
+      firstName: string | null
+      middleName: string | null
+      lastName: string | null
+      linkedRsvpId: number | null
+      linkedAs: string | null
+      linkedCompanionIndex: number | null
     }, ExtArgs["result"]["invitationGuestGroup"]>
     composites: {}
   }
@@ -27728,6 +27900,7 @@ export namespace Prisma {
   export interface Prisma__InvitationGuestGroupClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     Invitation<T extends InvitationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, InvitationDefaultArgs<ExtArgs>>): Prisma__InvitationClient<$Result.GetResult<Prisma.$InvitationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    linkedRsvp<T extends InvitationGuestGroup$linkedRsvpArgs<ExtArgs> = {}>(args?: Subset<T, InvitationGuestGroup$linkedRsvpArgs<ExtArgs>>): Prisma__InvitationRSVPClient<$Result.GetResult<Prisma.$InvitationRSVPPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     InvitationRSVP<T extends InvitationGuestGroup$InvitationRSVPArgs<ExtArgs> = {}>(args?: Subset<T, InvitationGuestGroup$InvitationRSVPArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvitationRSVPPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     InvitationSeatAssignment<T extends InvitationGuestGroup$InvitationSeatAssignmentArgs<ExtArgs> = {}>(args?: Subset<T, InvitationGuestGroup$InvitationSeatAssignmentArgs<ExtArgs>>): Prisma__InvitationSeatAssignmentClient<$Result.GetResult<Prisma.$InvitationSeatAssignmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
@@ -27773,6 +27946,12 @@ export namespace Prisma {
     readonly order: FieldRef<"InvitationGuestGroup", 'Int'>
     readonly createdAt: FieldRef<"InvitationGuestGroup", 'DateTime'>
     readonly updatedAt: FieldRef<"InvitationGuestGroup", 'DateTime'>
+    readonly firstName: FieldRef<"InvitationGuestGroup", 'String'>
+    readonly middleName: FieldRef<"InvitationGuestGroup", 'String'>
+    readonly lastName: FieldRef<"InvitationGuestGroup", 'String'>
+    readonly linkedRsvpId: FieldRef<"InvitationGuestGroup", 'Int'>
+    readonly linkedAs: FieldRef<"InvitationGuestGroup", 'String'>
+    readonly linkedCompanionIndex: FieldRef<"InvitationGuestGroup", 'Int'>
   }
     
 
@@ -28113,6 +28292,25 @@ export namespace Prisma {
      * Limit how many InvitationGuestGroups to delete.
      */
     limit?: number
+  }
+
+  /**
+   * InvitationGuestGroup.linkedRsvp
+   */
+  export type InvitationGuestGroup$linkedRsvpArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvitationRSVP
+     */
+    select?: InvitationRSVPSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvitationRSVP
+     */
+    omit?: InvitationRSVPOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvitationRSVPInclude<ExtArgs> | null
+    where?: InvitationRSVPWhereInput
   }
 
   /**
@@ -31429,7 +31627,11 @@ export namespace Prisma {
     attending: 'attending',
     createdAt: 'createdAt',
     subId: 'subId',
-    subTitle: 'subTitle'
+    subTitle: 'subTitle',
+    firstName: 'firstName',
+    middleName: 'middleName',
+    lastName: 'lastName',
+    companionList: 'companionList'
   };
 
   export type InvitationRSVPScalarFieldEnum = (typeof InvitationRSVPScalarFieldEnum)[keyof typeof InvitationRSVPScalarFieldEnum]
@@ -31636,7 +31838,13 @@ export namespace Prisma {
     memo: 'memo',
     order: 'order',
     createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
+    updatedAt: 'updatedAt',
+    firstName: 'firstName',
+    middleName: 'middleName',
+    lastName: 'lastName',
+    linkedRsvpId: 'linkedRsvpId',
+    linkedAs: 'linkedAs',
+    linkedCompanionIndex: 'linkedCompanionIndex'
   };
 
   export type InvitationGuestGroupScalarFieldEnum = (typeof InvitationGuestGroupScalarFieldEnum)[keyof typeof InvitationGuestGroupScalarFieldEnum]
@@ -31848,7 +32056,10 @@ export namespace Prisma {
     phone: 'phone',
     remark: 'remark',
     food: 'food',
-    subTitle: 'subTitle'
+    subTitle: 'subTitle',
+    firstName: 'firstName',
+    middleName: 'middleName',
+    lastName: 'lastName'
   };
 
   export type InvitationRSVPOrderByRelevanceFieldEnum = (typeof InvitationRSVPOrderByRelevanceFieldEnum)[keyof typeof InvitationRSVPOrderByRelevanceFieldEnum]
@@ -31973,7 +32184,11 @@ export namespace Prisma {
     name: 'name',
     password: 'password',
     rsvpTitle: 'rsvpTitle',
-    memo: 'memo'
+    memo: 'memo',
+    firstName: 'firstName',
+    middleName: 'middleName',
+    lastName: 'lastName',
+    linkedAs: 'linkedAs'
   };
 
   export type InvitationGuestGroupOrderByRelevanceFieldEnum = (typeof InvitationGuestGroupOrderByRelevanceFieldEnum)[keyof typeof InvitationGuestGroupOrderByRelevanceFieldEnum]
@@ -33104,7 +33319,12 @@ export namespace Prisma {
     createdAt?: DateTimeNullableFilter<"InvitationRSVP"> | Date | string | null
     subId?: IntNullableFilter<"InvitationRSVP"> | number | null
     subTitle?: StringNullableFilter<"InvitationRSVP"> | string | null
+    firstName?: StringNullableFilter<"InvitationRSVP"> | string | null
+    middleName?: StringNullableFilter<"InvitationRSVP"> | string | null
+    lastName?: StringNullableFilter<"InvitationRSVP"> | string | null
+    companionList?: JsonNullableFilter<"InvitationRSVP">
     invitation?: XOR<InvitationNullableScalarRelationFilter, InvitationWhereInput> | null
+    linkedGuests?: InvitationGuestGroupListRelationFilter
     InvitationGuestGroup?: XOR<InvitationGuestGroupNullableScalarRelationFilter, InvitationGuestGroupWhereInput> | null
     sub?: XOR<InvitationSubNullableScalarRelationFilter, InvitationSubWhereInput> | null
   }
@@ -33125,7 +33345,12 @@ export namespace Prisma {
     createdAt?: SortOrderInput | SortOrder
     subId?: SortOrderInput | SortOrder
     subTitle?: SortOrderInput | SortOrder
+    firstName?: SortOrderInput | SortOrder
+    middleName?: SortOrderInput | SortOrder
+    lastName?: SortOrderInput | SortOrder
+    companionList?: SortOrderInput | SortOrder
     invitation?: InvitationOrderByWithRelationInput
+    linkedGuests?: InvitationGuestGroupOrderByRelationAggregateInput
     InvitationGuestGroup?: InvitationGuestGroupOrderByWithRelationInput
     sub?: InvitationSubOrderByWithRelationInput
     _relevance?: InvitationRSVPOrderByRelevanceInput
@@ -33150,7 +33375,12 @@ export namespace Prisma {
     createdAt?: DateTimeNullableFilter<"InvitationRSVP"> | Date | string | null
     subId?: IntNullableFilter<"InvitationRSVP"> | number | null
     subTitle?: StringNullableFilter<"InvitationRSVP"> | string | null
+    firstName?: StringNullableFilter<"InvitationRSVP"> | string | null
+    middleName?: StringNullableFilter<"InvitationRSVP"> | string | null
+    lastName?: StringNullableFilter<"InvitationRSVP"> | string | null
+    companionList?: JsonNullableFilter<"InvitationRSVP">
     invitation?: XOR<InvitationNullableScalarRelationFilter, InvitationWhereInput> | null
+    linkedGuests?: InvitationGuestGroupListRelationFilter
     InvitationGuestGroup?: XOR<InvitationGuestGroupNullableScalarRelationFilter, InvitationGuestGroupWhereInput> | null
     sub?: XOR<InvitationSubNullableScalarRelationFilter, InvitationSubWhereInput> | null
   }, "id">
@@ -33171,6 +33401,10 @@ export namespace Prisma {
     createdAt?: SortOrderInput | SortOrder
     subId?: SortOrderInput | SortOrder
     subTitle?: SortOrderInput | SortOrder
+    firstName?: SortOrderInput | SortOrder
+    middleName?: SortOrderInput | SortOrder
+    lastName?: SortOrderInput | SortOrder
+    companionList?: SortOrderInput | SortOrder
     _count?: InvitationRSVPCountOrderByAggregateInput
     _avg?: InvitationRSVPAvgOrderByAggregateInput
     _max?: InvitationRSVPMaxOrderByAggregateInput
@@ -33197,6 +33431,10 @@ export namespace Prisma {
     createdAt?: DateTimeNullableWithAggregatesFilter<"InvitationRSVP"> | Date | string | null
     subId?: IntNullableWithAggregatesFilter<"InvitationRSVP"> | number | null
     subTitle?: StringNullableWithAggregatesFilter<"InvitationRSVP"> | string | null
+    firstName?: StringNullableWithAggregatesFilter<"InvitationRSVP"> | string | null
+    middleName?: StringNullableWithAggregatesFilter<"InvitationRSVP"> | string | null
+    lastName?: StringNullableWithAggregatesFilter<"InvitationRSVP"> | string | null
+    companionList?: JsonNullableWithAggregatesFilter<"InvitationRSVP">
   }
 
   export type InvitationSubWhereInput = {
@@ -34193,7 +34431,14 @@ export namespace Prisma {
     order?: IntNullableFilter<"InvitationGuestGroup"> | number | null
     createdAt?: DateTimeNullableFilter<"InvitationGuestGroup"> | Date | string | null
     updatedAt?: DateTimeNullableFilter<"InvitationGuestGroup"> | Date | string | null
+    firstName?: StringNullableFilter<"InvitationGuestGroup"> | string | null
+    middleName?: StringNullableFilter<"InvitationGuestGroup"> | string | null
+    lastName?: StringNullableFilter<"InvitationGuestGroup"> | string | null
+    linkedRsvpId?: IntNullableFilter<"InvitationGuestGroup"> | number | null
+    linkedAs?: StringNullableFilter<"InvitationGuestGroup"> | string | null
+    linkedCompanionIndex?: IntNullableFilter<"InvitationGuestGroup"> | number | null
     Invitation?: XOR<InvitationScalarRelationFilter, InvitationWhereInput>
+    linkedRsvp?: XOR<InvitationRSVPNullableScalarRelationFilter, InvitationRSVPWhereInput> | null
     InvitationRSVP?: InvitationRSVPListRelationFilter
     InvitationSeatAssignment?: XOR<InvitationSeatAssignmentNullableScalarRelationFilter, InvitationSeatAssignmentWhereInput> | null
   }
@@ -34213,7 +34458,14 @@ export namespace Prisma {
     order?: SortOrderInput | SortOrder
     createdAt?: SortOrderInput | SortOrder
     updatedAt?: SortOrderInput | SortOrder
+    firstName?: SortOrderInput | SortOrder
+    middleName?: SortOrderInput | SortOrder
+    lastName?: SortOrderInput | SortOrder
+    linkedRsvpId?: SortOrderInput | SortOrder
+    linkedAs?: SortOrderInput | SortOrder
+    linkedCompanionIndex?: SortOrderInput | SortOrder
     Invitation?: InvitationOrderByWithRelationInput
+    linkedRsvp?: InvitationRSVPOrderByWithRelationInput
     InvitationRSVP?: InvitationRSVPOrderByRelationAggregateInput
     InvitationSeatAssignment?: InvitationSeatAssignmentOrderByWithRelationInput
     _relevance?: InvitationGuestGroupOrderByRelevanceInput
@@ -34237,7 +34489,14 @@ export namespace Prisma {
     order?: IntNullableFilter<"InvitationGuestGroup"> | number | null
     createdAt?: DateTimeNullableFilter<"InvitationGuestGroup"> | Date | string | null
     updatedAt?: DateTimeNullableFilter<"InvitationGuestGroup"> | Date | string | null
+    firstName?: StringNullableFilter<"InvitationGuestGroup"> | string | null
+    middleName?: StringNullableFilter<"InvitationGuestGroup"> | string | null
+    lastName?: StringNullableFilter<"InvitationGuestGroup"> | string | null
+    linkedRsvpId?: IntNullableFilter<"InvitationGuestGroup"> | number | null
+    linkedAs?: StringNullableFilter<"InvitationGuestGroup"> | string | null
+    linkedCompanionIndex?: IntNullableFilter<"InvitationGuestGroup"> | number | null
     Invitation?: XOR<InvitationScalarRelationFilter, InvitationWhereInput>
+    linkedRsvp?: XOR<InvitationRSVPNullableScalarRelationFilter, InvitationRSVPWhereInput> | null
     InvitationRSVP?: InvitationRSVPListRelationFilter
     InvitationSeatAssignment?: XOR<InvitationSeatAssignmentNullableScalarRelationFilter, InvitationSeatAssignmentWhereInput> | null
   }, "id">
@@ -34257,6 +34516,12 @@ export namespace Prisma {
     order?: SortOrderInput | SortOrder
     createdAt?: SortOrderInput | SortOrder
     updatedAt?: SortOrderInput | SortOrder
+    firstName?: SortOrderInput | SortOrder
+    middleName?: SortOrderInput | SortOrder
+    lastName?: SortOrderInput | SortOrder
+    linkedRsvpId?: SortOrderInput | SortOrder
+    linkedAs?: SortOrderInput | SortOrder
+    linkedCompanionIndex?: SortOrderInput | SortOrder
     _count?: InvitationGuestGroupCountOrderByAggregateInput
     _avg?: InvitationGuestGroupAvgOrderByAggregateInput
     _max?: InvitationGuestGroupMaxOrderByAggregateInput
@@ -34282,6 +34547,12 @@ export namespace Prisma {
     order?: IntNullableWithAggregatesFilter<"InvitationGuestGroup"> | number | null
     createdAt?: DateTimeNullableWithAggregatesFilter<"InvitationGuestGroup"> | Date | string | null
     updatedAt?: DateTimeNullableWithAggregatesFilter<"InvitationGuestGroup"> | Date | string | null
+    firstName?: StringNullableWithAggregatesFilter<"InvitationGuestGroup"> | string | null
+    middleName?: StringNullableWithAggregatesFilter<"InvitationGuestGroup"> | string | null
+    lastName?: StringNullableWithAggregatesFilter<"InvitationGuestGroup"> | string | null
+    linkedRsvpId?: IntNullableWithAggregatesFilter<"InvitationGuestGroup"> | number | null
+    linkedAs?: StringNullableWithAggregatesFilter<"InvitationGuestGroup"> | string | null
+    linkedCompanionIndex?: IntNullableWithAggregatesFilter<"InvitationGuestGroup"> | number | null
   }
 
   export type InvitationSeatAssignmentWhereInput = {
@@ -35678,7 +35949,12 @@ export namespace Prisma {
     attending?: boolean | null
     createdAt?: Date | string | null
     subTitle?: string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
     invitation?: InvitationCreateNestedOneWithoutInvitationRSVPInput
+    linkedGuests?: InvitationGuestGroupCreateNestedManyWithoutLinkedRsvpInput
     InvitationGuestGroup?: InvitationGuestGroupCreateNestedOneWithoutInvitationRSVPInput
     sub?: InvitationSubCreateNestedOneWithoutRsvpListInput
   }
@@ -35699,6 +35975,11 @@ export namespace Prisma {
     createdAt?: Date | string | null
     subId?: number | null
     subTitle?: string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
+    linkedGuests?: InvitationGuestGroupUncheckedCreateNestedManyWithoutLinkedRsvpInput
   }
 
   export type InvitationRSVPUpdateInput = {
@@ -35713,7 +35994,12 @@ export namespace Prisma {
     attending?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
     invitation?: InvitationUpdateOneWithoutInvitationRSVPNestedInput
+    linkedGuests?: InvitationGuestGroupUpdateManyWithoutLinkedRsvpNestedInput
     InvitationGuestGroup?: InvitationGuestGroupUpdateOneWithoutInvitationRSVPNestedInput
     sub?: InvitationSubUpdateOneWithoutRsvpListNestedInput
   }
@@ -35734,6 +36020,11 @@ export namespace Prisma {
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subId?: NullableIntFieldUpdateOperationsInput | number | null
     subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
+    linkedGuests?: InvitationGuestGroupUncheckedUpdateManyWithoutLinkedRsvpNestedInput
   }
 
   export type InvitationRSVPCreateManyInput = {
@@ -35752,6 +36043,10 @@ export namespace Prisma {
     createdAt?: Date | string | null
     subId?: number | null
     subTitle?: string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationRSVPUpdateManyMutationInput = {
@@ -35766,6 +36061,10 @@ export namespace Prisma {
     attending?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationRSVPUncheckedUpdateManyInput = {
@@ -35784,6 +36083,10 @@ export namespace Prisma {
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subId?: NullableIntFieldUpdateOperationsInput | number | null
     subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationSubCreateInput = {
@@ -36779,7 +37082,13 @@ export namespace Prisma {
     order?: number | null
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    linkedAs?: string | null
+    linkedCompanionIndex?: number | null
     Invitation: InvitationCreateNestedOneWithoutInvitationGuestGroupInput
+    linkedRsvp?: InvitationRSVPCreateNestedOneWithoutLinkedGuestsInput
     InvitationRSVP?: InvitationRSVPCreateNestedManyWithoutInvitationGuestGroupInput
     InvitationSeatAssignment?: InvitationSeatAssignmentCreateNestedOneWithoutInvitationGuestGroupInput
   }
@@ -36799,6 +37108,12 @@ export namespace Prisma {
     order?: number | null
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    linkedRsvpId?: number | null
+    linkedAs?: string | null
+    linkedCompanionIndex?: number | null
     InvitationRSVP?: InvitationRSVPUncheckedCreateNestedManyWithoutInvitationGuestGroupInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedCreateNestedOneWithoutInvitationGuestGroupInput
   }
@@ -36816,7 +37131,13 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
     Invitation?: InvitationUpdateOneRequiredWithoutInvitationGuestGroupNestedInput
+    linkedRsvp?: InvitationRSVPUpdateOneWithoutLinkedGuestsNestedInput
     InvitationRSVP?: InvitationRSVPUpdateManyWithoutInvitationGuestGroupNestedInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUpdateOneWithoutInvitationGuestGroupNestedInput
   }
@@ -36836,6 +37157,12 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedRsvpId?: NullableIntFieldUpdateOperationsInput | number | null
+    linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
     InvitationRSVP?: InvitationRSVPUncheckedUpdateManyWithoutInvitationGuestGroupNestedInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedUpdateOneWithoutInvitationGuestGroupNestedInput
   }
@@ -36855,6 +37182,12 @@ export namespace Prisma {
     order?: number | null
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    linkedRsvpId?: number | null
+    linkedAs?: string | null
+    linkedCompanionIndex?: number | null
   }
 
   export type InvitationGuestGroupUpdateManyMutationInput = {
@@ -36870,6 +37203,11 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type InvitationGuestGroupUncheckedUpdateManyInput = {
@@ -36887,6 +37225,12 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedRsvpId?: NullableIntFieldUpdateOperationsInput | number | null
+    linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type InvitationSeatAssignmentCreateInput = {
@@ -38198,6 +38542,10 @@ export namespace Prisma {
     createdAt?: SortOrder
     subId?: SortOrder
     subTitle?: SortOrder
+    firstName?: SortOrder
+    middleName?: SortOrder
+    lastName?: SortOrder
+    companionList?: SortOrder
   }
 
   export type InvitationRSVPAvgOrderByAggregateInput = {
@@ -38224,6 +38572,9 @@ export namespace Prisma {
     createdAt?: SortOrder
     subId?: SortOrder
     subTitle?: SortOrder
+    firstName?: SortOrder
+    middleName?: SortOrder
+    lastName?: SortOrder
   }
 
   export type InvitationRSVPMinOrderByAggregateInput = {
@@ -38242,6 +38593,9 @@ export namespace Prisma {
     createdAt?: SortOrder
     subId?: SortOrder
     subTitle?: SortOrder
+    firstName?: SortOrder
+    middleName?: SortOrder
+    lastName?: SortOrder
   }
 
   export type InvitationRSVPSumOrderByAggregateInput = {
@@ -39070,6 +39424,11 @@ export namespace Prisma {
     not?: NestedEnumInvitationGuestGroup_rsvpStatusNullableFilter<$PrismaModel> | $Enums.InvitationGuestGroup_rsvpStatus | null
   }
 
+  export type InvitationRSVPNullableScalarRelationFilter = {
+    is?: InvitationRSVPWhereInput | null
+    isNot?: InvitationRSVPWhereInput | null
+  }
+
   export type InvitationSeatAssignmentNullableScalarRelationFilter = {
     is?: InvitationSeatAssignmentWhereInput | null
     isNot?: InvitationSeatAssignmentWhereInput | null
@@ -39096,6 +39455,12 @@ export namespace Prisma {
     order?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    firstName?: SortOrder
+    middleName?: SortOrder
+    lastName?: SortOrder
+    linkedRsvpId?: SortOrder
+    linkedAs?: SortOrder
+    linkedCompanionIndex?: SortOrder
   }
 
   export type InvitationGuestGroupAvgOrderByAggregateInput = {
@@ -39103,6 +39468,8 @@ export namespace Prisma {
     invitationId?: SortOrder
     maxPax?: SortOrder
     order?: SortOrder
+    linkedRsvpId?: SortOrder
+    linkedCompanionIndex?: SortOrder
   }
 
   export type InvitationGuestGroupMaxOrderByAggregateInput = {
@@ -39119,6 +39486,12 @@ export namespace Prisma {
     order?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    firstName?: SortOrder
+    middleName?: SortOrder
+    lastName?: SortOrder
+    linkedRsvpId?: SortOrder
+    linkedAs?: SortOrder
+    linkedCompanionIndex?: SortOrder
   }
 
   export type InvitationGuestGroupMinOrderByAggregateInput = {
@@ -39135,6 +39508,12 @@ export namespace Prisma {
     order?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    firstName?: SortOrder
+    middleName?: SortOrder
+    lastName?: SortOrder
+    linkedRsvpId?: SortOrder
+    linkedAs?: SortOrder
+    linkedCompanionIndex?: SortOrder
   }
 
   export type InvitationGuestGroupSumOrderByAggregateInput = {
@@ -39142,6 +39521,8 @@ export namespace Prisma {
     invitationId?: SortOrder
     maxPax?: SortOrder
     order?: SortOrder
+    linkedRsvpId?: SortOrder
+    linkedCompanionIndex?: SortOrder
   }
 
   export type EnumInvitationGuestGroup_sideNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -40292,6 +40673,13 @@ export namespace Prisma {
     connect?: InvitationWhereUniqueInput
   }
 
+  export type InvitationGuestGroupCreateNestedManyWithoutLinkedRsvpInput = {
+    create?: XOR<InvitationGuestGroupCreateWithoutLinkedRsvpInput, InvitationGuestGroupUncheckedCreateWithoutLinkedRsvpInput> | InvitationGuestGroupCreateWithoutLinkedRsvpInput[] | InvitationGuestGroupUncheckedCreateWithoutLinkedRsvpInput[]
+    connectOrCreate?: InvitationGuestGroupCreateOrConnectWithoutLinkedRsvpInput | InvitationGuestGroupCreateOrConnectWithoutLinkedRsvpInput[]
+    createMany?: InvitationGuestGroupCreateManyLinkedRsvpInputEnvelope
+    connect?: InvitationGuestGroupWhereUniqueInput | InvitationGuestGroupWhereUniqueInput[]
+  }
+
   export type InvitationGuestGroupCreateNestedOneWithoutInvitationRSVPInput = {
     create?: XOR<InvitationGuestGroupCreateWithoutInvitationRSVPInput, InvitationGuestGroupUncheckedCreateWithoutInvitationRSVPInput>
     connectOrCreate?: InvitationGuestGroupCreateOrConnectWithoutInvitationRSVPInput
@@ -40304,6 +40692,13 @@ export namespace Prisma {
     connect?: InvitationSubWhereUniqueInput
   }
 
+  export type InvitationGuestGroupUncheckedCreateNestedManyWithoutLinkedRsvpInput = {
+    create?: XOR<InvitationGuestGroupCreateWithoutLinkedRsvpInput, InvitationGuestGroupUncheckedCreateWithoutLinkedRsvpInput> | InvitationGuestGroupCreateWithoutLinkedRsvpInput[] | InvitationGuestGroupUncheckedCreateWithoutLinkedRsvpInput[]
+    connectOrCreate?: InvitationGuestGroupCreateOrConnectWithoutLinkedRsvpInput | InvitationGuestGroupCreateOrConnectWithoutLinkedRsvpInput[]
+    createMany?: InvitationGuestGroupCreateManyLinkedRsvpInputEnvelope
+    connect?: InvitationGuestGroupWhereUniqueInput | InvitationGuestGroupWhereUniqueInput[]
+  }
+
   export type InvitationUpdateOneWithoutInvitationRSVPNestedInput = {
     create?: XOR<InvitationCreateWithoutInvitationRSVPInput, InvitationUncheckedCreateWithoutInvitationRSVPInput>
     connectOrCreate?: InvitationCreateOrConnectWithoutInvitationRSVPInput
@@ -40312,6 +40707,20 @@ export namespace Prisma {
     delete?: InvitationWhereInput | boolean
     connect?: InvitationWhereUniqueInput
     update?: XOR<XOR<InvitationUpdateToOneWithWhereWithoutInvitationRSVPInput, InvitationUpdateWithoutInvitationRSVPInput>, InvitationUncheckedUpdateWithoutInvitationRSVPInput>
+  }
+
+  export type InvitationGuestGroupUpdateManyWithoutLinkedRsvpNestedInput = {
+    create?: XOR<InvitationGuestGroupCreateWithoutLinkedRsvpInput, InvitationGuestGroupUncheckedCreateWithoutLinkedRsvpInput> | InvitationGuestGroupCreateWithoutLinkedRsvpInput[] | InvitationGuestGroupUncheckedCreateWithoutLinkedRsvpInput[]
+    connectOrCreate?: InvitationGuestGroupCreateOrConnectWithoutLinkedRsvpInput | InvitationGuestGroupCreateOrConnectWithoutLinkedRsvpInput[]
+    upsert?: InvitationGuestGroupUpsertWithWhereUniqueWithoutLinkedRsvpInput | InvitationGuestGroupUpsertWithWhereUniqueWithoutLinkedRsvpInput[]
+    createMany?: InvitationGuestGroupCreateManyLinkedRsvpInputEnvelope
+    set?: InvitationGuestGroupWhereUniqueInput | InvitationGuestGroupWhereUniqueInput[]
+    disconnect?: InvitationGuestGroupWhereUniqueInput | InvitationGuestGroupWhereUniqueInput[]
+    delete?: InvitationGuestGroupWhereUniqueInput | InvitationGuestGroupWhereUniqueInput[]
+    connect?: InvitationGuestGroupWhereUniqueInput | InvitationGuestGroupWhereUniqueInput[]
+    update?: InvitationGuestGroupUpdateWithWhereUniqueWithoutLinkedRsvpInput | InvitationGuestGroupUpdateWithWhereUniqueWithoutLinkedRsvpInput[]
+    updateMany?: InvitationGuestGroupUpdateManyWithWhereWithoutLinkedRsvpInput | InvitationGuestGroupUpdateManyWithWhereWithoutLinkedRsvpInput[]
+    deleteMany?: InvitationGuestGroupScalarWhereInput | InvitationGuestGroupScalarWhereInput[]
   }
 
   export type InvitationGuestGroupUpdateOneWithoutInvitationRSVPNestedInput = {
@@ -40332,6 +40741,20 @@ export namespace Prisma {
     delete?: InvitationSubWhereInput | boolean
     connect?: InvitationSubWhereUniqueInput
     update?: XOR<XOR<InvitationSubUpdateToOneWithWhereWithoutRsvpListInput, InvitationSubUpdateWithoutRsvpListInput>, InvitationSubUncheckedUpdateWithoutRsvpListInput>
+  }
+
+  export type InvitationGuestGroupUncheckedUpdateManyWithoutLinkedRsvpNestedInput = {
+    create?: XOR<InvitationGuestGroupCreateWithoutLinkedRsvpInput, InvitationGuestGroupUncheckedCreateWithoutLinkedRsvpInput> | InvitationGuestGroupCreateWithoutLinkedRsvpInput[] | InvitationGuestGroupUncheckedCreateWithoutLinkedRsvpInput[]
+    connectOrCreate?: InvitationGuestGroupCreateOrConnectWithoutLinkedRsvpInput | InvitationGuestGroupCreateOrConnectWithoutLinkedRsvpInput[]
+    upsert?: InvitationGuestGroupUpsertWithWhereUniqueWithoutLinkedRsvpInput | InvitationGuestGroupUpsertWithWhereUniqueWithoutLinkedRsvpInput[]
+    createMany?: InvitationGuestGroupCreateManyLinkedRsvpInputEnvelope
+    set?: InvitationGuestGroupWhereUniqueInput | InvitationGuestGroupWhereUniqueInput[]
+    disconnect?: InvitationGuestGroupWhereUniqueInput | InvitationGuestGroupWhereUniqueInput[]
+    delete?: InvitationGuestGroupWhereUniqueInput | InvitationGuestGroupWhereUniqueInput[]
+    connect?: InvitationGuestGroupWhereUniqueInput | InvitationGuestGroupWhereUniqueInput[]
+    update?: InvitationGuestGroupUpdateWithWhereUniqueWithoutLinkedRsvpInput | InvitationGuestGroupUpdateWithWhereUniqueWithoutLinkedRsvpInput[]
+    updateMany?: InvitationGuestGroupUpdateManyWithWhereWithoutLinkedRsvpInput | InvitationGuestGroupUpdateManyWithWhereWithoutLinkedRsvpInput[]
+    deleteMany?: InvitationGuestGroupScalarWhereInput | InvitationGuestGroupScalarWhereInput[]
   }
 
   export type InvitationCreateNestedOneWithoutSubListInput = {
@@ -40652,6 +41075,12 @@ export namespace Prisma {
     connect?: InvitationWhereUniqueInput
   }
 
+  export type InvitationRSVPCreateNestedOneWithoutLinkedGuestsInput = {
+    create?: XOR<InvitationRSVPCreateWithoutLinkedGuestsInput, InvitationRSVPUncheckedCreateWithoutLinkedGuestsInput>
+    connectOrCreate?: InvitationRSVPCreateOrConnectWithoutLinkedGuestsInput
+    connect?: InvitationRSVPWhereUniqueInput
+  }
+
   export type InvitationRSVPCreateNestedManyWithoutInvitationGuestGroupInput = {
     create?: XOR<InvitationRSVPCreateWithoutInvitationGuestGroupInput, InvitationRSVPUncheckedCreateWithoutInvitationGuestGroupInput> | InvitationRSVPCreateWithoutInvitationGuestGroupInput[] | InvitationRSVPUncheckedCreateWithoutInvitationGuestGroupInput[]
     connectOrCreate?: InvitationRSVPCreateOrConnectWithoutInvitationGuestGroupInput | InvitationRSVPCreateOrConnectWithoutInvitationGuestGroupInput[]
@@ -40692,6 +41121,16 @@ export namespace Prisma {
     upsert?: InvitationUpsertWithoutInvitationGuestGroupInput
     connect?: InvitationWhereUniqueInput
     update?: XOR<XOR<InvitationUpdateToOneWithWhereWithoutInvitationGuestGroupInput, InvitationUpdateWithoutInvitationGuestGroupInput>, InvitationUncheckedUpdateWithoutInvitationGuestGroupInput>
+  }
+
+  export type InvitationRSVPUpdateOneWithoutLinkedGuestsNestedInput = {
+    create?: XOR<InvitationRSVPCreateWithoutLinkedGuestsInput, InvitationRSVPUncheckedCreateWithoutLinkedGuestsInput>
+    connectOrCreate?: InvitationRSVPCreateOrConnectWithoutLinkedGuestsInput
+    upsert?: InvitationRSVPUpsertWithoutLinkedGuestsInput
+    disconnect?: InvitationRSVPWhereInput | boolean
+    delete?: InvitationRSVPWhereInput | boolean
+    connect?: InvitationRSVPWhereUniqueInput
+    update?: XOR<XOR<InvitationRSVPUpdateToOneWithWhereWithoutLinkedGuestsInput, InvitationRSVPUpdateWithoutLinkedGuestsInput>, InvitationRSVPUncheckedUpdateWithoutLinkedGuestsInput>
   }
 
   export type InvitationRSVPUpdateManyWithoutInvitationGuestGroupNestedInput = {
@@ -41848,6 +42287,12 @@ export namespace Prisma {
     order?: number | null
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    linkedAs?: string | null
+    linkedCompanionIndex?: number | null
+    linkedRsvp?: InvitationRSVPCreateNestedOneWithoutLinkedGuestsInput
     InvitationRSVP?: InvitationRSVPCreateNestedManyWithoutInvitationGuestGroupInput
     InvitationSeatAssignment?: InvitationSeatAssignmentCreateNestedOneWithoutInvitationGuestGroupInput
   }
@@ -41866,6 +42311,12 @@ export namespace Prisma {
     order?: number | null
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    linkedRsvpId?: number | null
+    linkedAs?: string | null
+    linkedCompanionIndex?: number | null
     InvitationRSVP?: InvitationRSVPUncheckedCreateNestedManyWithoutInvitationGuestGroupInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedCreateNestedOneWithoutInvitationGuestGroupInput
   }
@@ -42042,6 +42493,11 @@ export namespace Prisma {
     attending?: boolean | null
     createdAt?: Date | string | null
     subTitle?: string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
+    linkedGuests?: InvitationGuestGroupCreateNestedManyWithoutLinkedRsvpInput
     InvitationGuestGroup?: InvitationGuestGroupCreateNestedOneWithoutInvitationRSVPInput
     sub?: InvitationSubCreateNestedOneWithoutRsvpListInput
   }
@@ -42061,6 +42517,11 @@ export namespace Prisma {
     createdAt?: Date | string | null
     subId?: number | null
     subTitle?: string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
+    linkedGuests?: InvitationGuestGroupUncheckedCreateNestedManyWithoutLinkedRsvpInput
   }
 
   export type InvitationRSVPCreateOrConnectWithoutInvitationInput = {
@@ -42412,6 +42873,12 @@ export namespace Prisma {
     order?: IntNullableFilter<"InvitationGuestGroup"> | number | null
     createdAt?: DateTimeNullableFilter<"InvitationGuestGroup"> | Date | string | null
     updatedAt?: DateTimeNullableFilter<"InvitationGuestGroup"> | Date | string | null
+    firstName?: StringNullableFilter<"InvitationGuestGroup"> | string | null
+    middleName?: StringNullableFilter<"InvitationGuestGroup"> | string | null
+    lastName?: StringNullableFilter<"InvitationGuestGroup"> | string | null
+    linkedRsvpId?: IntNullableFilter<"InvitationGuestGroup"> | number | null
+    linkedAs?: StringNullableFilter<"InvitationGuestGroup"> | string | null
+    linkedCompanionIndex?: IntNullableFilter<"InvitationGuestGroup"> | number | null
   }
 
   export type InvitationOrderUpsertWithWhereUniqueWithoutInvitationInput = {
@@ -42561,6 +43028,10 @@ export namespace Prisma {
     createdAt?: DateTimeNullableFilter<"InvitationRSVP"> | Date | string | null
     subId?: IntNullableFilter<"InvitationRSVP"> | number | null
     subTitle?: StringNullableFilter<"InvitationRSVP"> | string | null
+    firstName?: StringNullableFilter<"InvitationRSVP"> | string | null
+    middleName?: StringNullableFilter<"InvitationRSVP"> | string | null
+    lastName?: StringNullableFilter<"InvitationRSVP"> | string | null
+    companionList?: JsonNullableFilter<"InvitationRSVP">
   }
 
   export type InvitationSeatingTableUpsertWithWhereUniqueWithoutInvitationInput = {
@@ -44377,6 +44848,63 @@ export namespace Prisma {
     create: XOR<InvitationCreateWithoutInvitationRSVPInput, InvitationUncheckedCreateWithoutInvitationRSVPInput>
   }
 
+  export type InvitationGuestGroupCreateWithoutLinkedRsvpInput = {
+    name: string
+    password?: string | null
+    side?: $Enums.InvitationGuestGroup_side | null
+    maxPax?: number | null
+    rsvpTitle?: string | null
+    layoutOverride?: NullableJsonNullValueInput | InputJsonValue
+    rsvpStatus?: $Enums.InvitationGuestGroup_rsvpStatus | null
+    rsvpAt?: Date | string | null
+    memo?: string | null
+    order?: number | null
+    createdAt?: Date | string | null
+    updatedAt?: Date | string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    linkedAs?: string | null
+    linkedCompanionIndex?: number | null
+    Invitation: InvitationCreateNestedOneWithoutInvitationGuestGroupInput
+    InvitationRSVP?: InvitationRSVPCreateNestedManyWithoutInvitationGuestGroupInput
+    InvitationSeatAssignment?: InvitationSeatAssignmentCreateNestedOneWithoutInvitationGuestGroupInput
+  }
+
+  export type InvitationGuestGroupUncheckedCreateWithoutLinkedRsvpInput = {
+    id?: number
+    invitationId: number
+    name: string
+    password?: string | null
+    side?: $Enums.InvitationGuestGroup_side | null
+    maxPax?: number | null
+    rsvpTitle?: string | null
+    layoutOverride?: NullableJsonNullValueInput | InputJsonValue
+    rsvpStatus?: $Enums.InvitationGuestGroup_rsvpStatus | null
+    rsvpAt?: Date | string | null
+    memo?: string | null
+    order?: number | null
+    createdAt?: Date | string | null
+    updatedAt?: Date | string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    linkedAs?: string | null
+    linkedCompanionIndex?: number | null
+    InvitationRSVP?: InvitationRSVPUncheckedCreateNestedManyWithoutInvitationGuestGroupInput
+    InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedCreateNestedOneWithoutInvitationGuestGroupInput
+  }
+
+  export type InvitationGuestGroupCreateOrConnectWithoutLinkedRsvpInput = {
+    where: InvitationGuestGroupWhereUniqueInput
+    create: XOR<InvitationGuestGroupCreateWithoutLinkedRsvpInput, InvitationGuestGroupUncheckedCreateWithoutLinkedRsvpInput>
+  }
+
+  export type InvitationGuestGroupCreateManyLinkedRsvpInputEnvelope = {
+    data: InvitationGuestGroupCreateManyLinkedRsvpInput | InvitationGuestGroupCreateManyLinkedRsvpInput[]
+    skipDuplicates?: boolean
+  }
+
   export type InvitationGuestGroupCreateWithoutInvitationRSVPInput = {
     name: string
     password?: string | null
@@ -44390,7 +44918,13 @@ export namespace Prisma {
     order?: number | null
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    linkedAs?: string | null
+    linkedCompanionIndex?: number | null
     Invitation: InvitationCreateNestedOneWithoutInvitationGuestGroupInput
+    linkedRsvp?: InvitationRSVPCreateNestedOneWithoutLinkedGuestsInput
     InvitationSeatAssignment?: InvitationSeatAssignmentCreateNestedOneWithoutInvitationGuestGroupInput
   }
 
@@ -44409,6 +44943,12 @@ export namespace Prisma {
     order?: number | null
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    linkedRsvpId?: number | null
+    linkedAs?: string | null
+    linkedCompanionIndex?: number | null
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedCreateNestedOneWithoutInvitationGuestGroupInput
   }
 
@@ -44663,6 +45203,22 @@ export namespace Prisma {
     asSub?: InvitationSubUncheckedUpdateOneWithoutContentInvitationNestedInput
   }
 
+  export type InvitationGuestGroupUpsertWithWhereUniqueWithoutLinkedRsvpInput = {
+    where: InvitationGuestGroupWhereUniqueInput
+    update: XOR<InvitationGuestGroupUpdateWithoutLinkedRsvpInput, InvitationGuestGroupUncheckedUpdateWithoutLinkedRsvpInput>
+    create: XOR<InvitationGuestGroupCreateWithoutLinkedRsvpInput, InvitationGuestGroupUncheckedCreateWithoutLinkedRsvpInput>
+  }
+
+  export type InvitationGuestGroupUpdateWithWhereUniqueWithoutLinkedRsvpInput = {
+    where: InvitationGuestGroupWhereUniqueInput
+    data: XOR<InvitationGuestGroupUpdateWithoutLinkedRsvpInput, InvitationGuestGroupUncheckedUpdateWithoutLinkedRsvpInput>
+  }
+
+  export type InvitationGuestGroupUpdateManyWithWhereWithoutLinkedRsvpInput = {
+    where: InvitationGuestGroupScalarWhereInput
+    data: XOR<InvitationGuestGroupUpdateManyMutationInput, InvitationGuestGroupUncheckedUpdateManyWithoutLinkedRsvpInput>
+  }
+
   export type InvitationGuestGroupUpsertWithoutInvitationRSVPInput = {
     update: XOR<InvitationGuestGroupUpdateWithoutInvitationRSVPInput, InvitationGuestGroupUncheckedUpdateWithoutInvitationRSVPInput>
     create: XOR<InvitationGuestGroupCreateWithoutInvitationRSVPInput, InvitationGuestGroupUncheckedCreateWithoutInvitationRSVPInput>
@@ -44687,7 +45243,13 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
     Invitation?: InvitationUpdateOneRequiredWithoutInvitationGuestGroupNestedInput
+    linkedRsvp?: InvitationRSVPUpdateOneWithoutLinkedGuestsNestedInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUpdateOneWithoutInvitationGuestGroupNestedInput
   }
 
@@ -44706,6 +45268,12 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedRsvpId?: NullableIntFieldUpdateOperationsInput | number | null
+    linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedUpdateOneWithoutInvitationGuestGroupNestedInput
   }
 
@@ -45179,7 +45747,12 @@ export namespace Prisma {
     attending?: boolean | null
     createdAt?: Date | string | null
     subTitle?: string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
     invitation?: InvitationCreateNestedOneWithoutInvitationRSVPInput
+    linkedGuests?: InvitationGuestGroupCreateNestedManyWithoutLinkedRsvpInput
     InvitationGuestGroup?: InvitationGuestGroupCreateNestedOneWithoutInvitationRSVPInput
   }
 
@@ -45198,6 +45771,11 @@ export namespace Prisma {
     attending?: boolean | null
     createdAt?: Date | string | null
     subTitle?: string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
+    linkedGuests?: InvitationGuestGroupUncheckedCreateNestedManyWithoutLinkedRsvpInput
   }
 
   export type InvitationRSVPCreateOrConnectWithoutSubInput = {
@@ -48754,6 +49332,54 @@ export namespace Prisma {
     create: XOR<InvitationCreateWithoutInvitationGuestGroupInput, InvitationUncheckedCreateWithoutInvitationGuestGroupInput>
   }
 
+  export type InvitationRSVPCreateWithoutLinkedGuestsInput = {
+    side?: string | null
+    name?: string | null
+    guestNameList?: string | null
+    email?: string | null
+    phone?: string | null
+    remark?: string | null
+    food?: string | null
+    pax?: number | null
+    attending?: boolean | null
+    createdAt?: Date | string | null
+    subTitle?: string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
+    invitation?: InvitationCreateNestedOneWithoutInvitationRSVPInput
+    InvitationGuestGroup?: InvitationGuestGroupCreateNestedOneWithoutInvitationRSVPInput
+    sub?: InvitationSubCreateNestedOneWithoutRsvpListInput
+  }
+
+  export type InvitationRSVPUncheckedCreateWithoutLinkedGuestsInput = {
+    id?: number
+    invitationId?: number | null
+    guestGroupId?: number | null
+    side?: string | null
+    name?: string | null
+    guestNameList?: string | null
+    email?: string | null
+    phone?: string | null
+    remark?: string | null
+    food?: string | null
+    pax?: number | null
+    attending?: boolean | null
+    createdAt?: Date | string | null
+    subId?: number | null
+    subTitle?: string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
+  }
+
+  export type InvitationRSVPCreateOrConnectWithoutLinkedGuestsInput = {
+    where: InvitationRSVPWhereUniqueInput
+    create: XOR<InvitationRSVPCreateWithoutLinkedGuestsInput, InvitationRSVPUncheckedCreateWithoutLinkedGuestsInput>
+  }
+
   export type InvitationRSVPCreateWithoutInvitationGuestGroupInput = {
     side?: string | null
     name?: string | null
@@ -48766,7 +49392,12 @@ export namespace Prisma {
     attending?: boolean | null
     createdAt?: Date | string | null
     subTitle?: string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
     invitation?: InvitationCreateNestedOneWithoutInvitationRSVPInput
+    linkedGuests?: InvitationGuestGroupCreateNestedManyWithoutLinkedRsvpInput
     sub?: InvitationSubCreateNestedOneWithoutRsvpListInput
   }
 
@@ -48785,6 +49416,11 @@ export namespace Prisma {
     createdAt?: Date | string | null
     subId?: number | null
     subTitle?: string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
+    linkedGuests?: InvitationGuestGroupUncheckedCreateNestedManyWithoutLinkedRsvpInput
   }
 
   export type InvitationRSVPCreateOrConnectWithoutInvitationGuestGroupInput = {
@@ -49033,6 +49669,60 @@ export namespace Prisma {
     asSub?: InvitationSubUncheckedUpdateOneWithoutContentInvitationNestedInput
   }
 
+  export type InvitationRSVPUpsertWithoutLinkedGuestsInput = {
+    update: XOR<InvitationRSVPUpdateWithoutLinkedGuestsInput, InvitationRSVPUncheckedUpdateWithoutLinkedGuestsInput>
+    create: XOR<InvitationRSVPCreateWithoutLinkedGuestsInput, InvitationRSVPUncheckedCreateWithoutLinkedGuestsInput>
+    where?: InvitationRSVPWhereInput
+  }
+
+  export type InvitationRSVPUpdateToOneWithWhereWithoutLinkedGuestsInput = {
+    where?: InvitationRSVPWhereInput
+    data: XOR<InvitationRSVPUpdateWithoutLinkedGuestsInput, InvitationRSVPUncheckedUpdateWithoutLinkedGuestsInput>
+  }
+
+  export type InvitationRSVPUpdateWithoutLinkedGuestsInput = {
+    side?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    guestNameList?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    remark?: NullableStringFieldUpdateOperationsInput | string | null
+    food?: NullableStringFieldUpdateOperationsInput | string | null
+    pax?: NullableIntFieldUpdateOperationsInput | number | null
+    attending?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
+    invitation?: InvitationUpdateOneWithoutInvitationRSVPNestedInput
+    InvitationGuestGroup?: InvitationGuestGroupUpdateOneWithoutInvitationRSVPNestedInput
+    sub?: InvitationSubUpdateOneWithoutRsvpListNestedInput
+  }
+
+  export type InvitationRSVPUncheckedUpdateWithoutLinkedGuestsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    invitationId?: NullableIntFieldUpdateOperationsInput | number | null
+    guestGroupId?: NullableIntFieldUpdateOperationsInput | number | null
+    side?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    guestNameList?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    remark?: NullableStringFieldUpdateOperationsInput | string | null
+    food?: NullableStringFieldUpdateOperationsInput | string | null
+    pax?: NullableIntFieldUpdateOperationsInput | number | null
+    attending?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    subId?: NullableIntFieldUpdateOperationsInput | number | null
+    subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
+  }
+
   export type InvitationRSVPUpsertWithWhereUniqueWithoutInvitationGuestGroupInput = {
     where: InvitationRSVPWhereUniqueInput
     update: XOR<InvitationRSVPUpdateWithoutInvitationGuestGroupInput, InvitationRSVPUncheckedUpdateWithoutInvitationGuestGroupInput>
@@ -49086,7 +49776,13 @@ export namespace Prisma {
     order?: number | null
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    linkedAs?: string | null
+    linkedCompanionIndex?: number | null
     Invitation: InvitationCreateNestedOneWithoutInvitationGuestGroupInput
+    linkedRsvp?: InvitationRSVPCreateNestedOneWithoutLinkedGuestsInput
     InvitationRSVP?: InvitationRSVPCreateNestedManyWithoutInvitationGuestGroupInput
   }
 
@@ -49105,6 +49801,12 @@ export namespace Prisma {
     order?: number | null
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    linkedRsvpId?: number | null
+    linkedAs?: string | null
+    linkedCompanionIndex?: number | null
     InvitationRSVP?: InvitationRSVPUncheckedCreateNestedManyWithoutInvitationGuestGroupInput
   }
 
@@ -49161,7 +49863,13 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
     Invitation?: InvitationUpdateOneRequiredWithoutInvitationGuestGroupNestedInput
+    linkedRsvp?: InvitationRSVPUpdateOneWithoutLinkedGuestsNestedInput
     InvitationRSVP?: InvitationRSVPUpdateManyWithoutInvitationGuestGroupNestedInput
   }
 
@@ -49180,6 +49888,12 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedRsvpId?: NullableIntFieldUpdateOperationsInput | number | null
+    linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
     InvitationRSVP?: InvitationRSVPUncheckedUpdateManyWithoutInvitationGuestGroupNestedInput
   }
 
@@ -50649,6 +51363,12 @@ export namespace Prisma {
     order?: number | null
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    linkedRsvpId?: number | null
+    linkedAs?: string | null
+    linkedCompanionIndex?: number | null
   }
 
   export type InvitationOrderCreateManyInvitationInput = {
@@ -50722,6 +51442,10 @@ export namespace Prisma {
     createdAt?: Date | string | null
     subId?: number | null
     subTitle?: string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationSeatingTableCreateManyInvitationInput = {
@@ -50909,6 +51633,12 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    linkedRsvp?: InvitationRSVPUpdateOneWithoutLinkedGuestsNestedInput
     InvitationRSVP?: InvitationRSVPUpdateManyWithoutInvitationGuestGroupNestedInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUpdateOneWithoutInvitationGuestGroupNestedInput
   }
@@ -50927,6 +51657,12 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedRsvpId?: NullableIntFieldUpdateOperationsInput | number | null
+    linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
     InvitationRSVP?: InvitationRSVPUncheckedUpdateManyWithoutInvitationGuestGroupNestedInput
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedUpdateOneWithoutInvitationGuestGroupNestedInput
   }
@@ -50945,6 +51681,12 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedRsvpId?: NullableIntFieldUpdateOperationsInput | number | null
+    linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type InvitationOrderUpdateWithoutInvitationInput = {
@@ -51125,6 +51867,11 @@ export namespace Prisma {
     attending?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
+    linkedGuests?: InvitationGuestGroupUpdateManyWithoutLinkedRsvpNestedInput
     InvitationGuestGroup?: InvitationGuestGroupUpdateOneWithoutInvitationRSVPNestedInput
     sub?: InvitationSubUpdateOneWithoutRsvpListNestedInput
   }
@@ -51144,6 +51891,11 @@ export namespace Prisma {
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subId?: NullableIntFieldUpdateOperationsInput | number | null
     subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
+    linkedGuests?: InvitationGuestGroupUncheckedUpdateManyWithoutLinkedRsvpNestedInput
   }
 
   export type InvitationRSVPUncheckedUpdateManyWithoutInvitationInput = {
@@ -51161,6 +51913,10 @@ export namespace Prisma {
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subId?: NullableIntFieldUpdateOperationsInput | number | null
     subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationSeatingTableUpdateWithoutInvitationInput = {
@@ -51313,6 +52069,97 @@ export namespace Prisma {
     placeDetail?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
+  export type InvitationGuestGroupCreateManyLinkedRsvpInput = {
+    id?: number
+    invitationId: number
+    name: string
+    password?: string | null
+    side?: $Enums.InvitationGuestGroup_side | null
+    maxPax?: number | null
+    rsvpTitle?: string | null
+    layoutOverride?: NullableJsonNullValueInput | InputJsonValue
+    rsvpStatus?: $Enums.InvitationGuestGroup_rsvpStatus | null
+    rsvpAt?: Date | string | null
+    memo?: string | null
+    order?: number | null
+    createdAt?: Date | string | null
+    updatedAt?: Date | string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    linkedAs?: string | null
+    linkedCompanionIndex?: number | null
+  }
+
+  export type InvitationGuestGroupUpdateWithoutLinkedRsvpInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    side?: NullableEnumInvitationGuestGroup_sideFieldUpdateOperationsInput | $Enums.InvitationGuestGroup_side | null
+    maxPax?: NullableIntFieldUpdateOperationsInput | number | null
+    rsvpTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    layoutOverride?: NullableJsonNullValueInput | InputJsonValue
+    rsvpStatus?: NullableEnumInvitationGuestGroup_rsvpStatusFieldUpdateOperationsInput | $Enums.InvitationGuestGroup_rsvpStatus | null
+    rsvpAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    order?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    Invitation?: InvitationUpdateOneRequiredWithoutInvitationGuestGroupNestedInput
+    InvitationRSVP?: InvitationRSVPUpdateManyWithoutInvitationGuestGroupNestedInput
+    InvitationSeatAssignment?: InvitationSeatAssignmentUpdateOneWithoutInvitationGuestGroupNestedInput
+  }
+
+  export type InvitationGuestGroupUncheckedUpdateWithoutLinkedRsvpInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    invitationId?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    side?: NullableEnumInvitationGuestGroup_sideFieldUpdateOperationsInput | $Enums.InvitationGuestGroup_side | null
+    maxPax?: NullableIntFieldUpdateOperationsInput | number | null
+    rsvpTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    layoutOverride?: NullableJsonNullValueInput | InputJsonValue
+    rsvpStatus?: NullableEnumInvitationGuestGroup_rsvpStatusFieldUpdateOperationsInput | $Enums.InvitationGuestGroup_rsvpStatus | null
+    rsvpAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    order?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+    InvitationRSVP?: InvitationRSVPUncheckedUpdateManyWithoutInvitationGuestGroupNestedInput
+    InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedUpdateOneWithoutInvitationGuestGroupNestedInput
+  }
+
+  export type InvitationGuestGroupUncheckedUpdateManyWithoutLinkedRsvpInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    invitationId?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    side?: NullableEnumInvitationGuestGroup_sideFieldUpdateOperationsInput | $Enums.InvitationGuestGroup_side | null
+    maxPax?: NullableIntFieldUpdateOperationsInput | number | null
+    rsvpTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    layoutOverride?: NullableJsonNullValueInput | InputJsonValue
+    rsvpStatus?: NullableEnumInvitationGuestGroup_rsvpStatusFieldUpdateOperationsInput | $Enums.InvitationGuestGroup_rsvpStatus | null
+    rsvpAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    memo?: NullableStringFieldUpdateOperationsInput | string | null
+    order?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedAs?: NullableStringFieldUpdateOperationsInput | string | null
+    linkedCompanionIndex?: NullableIntFieldUpdateOperationsInput | number | null
+  }
+
   export type InvitationRSVPCreateManySubInput = {
     id?: number
     invitationId?: number | null
@@ -51328,6 +52175,10 @@ export namespace Prisma {
     attending?: boolean | null
     createdAt?: Date | string | null
     subTitle?: string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationRSVPUpdateWithoutSubInput = {
@@ -51342,7 +52193,12 @@ export namespace Prisma {
     attending?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
     invitation?: InvitationUpdateOneWithoutInvitationRSVPNestedInput
+    linkedGuests?: InvitationGuestGroupUpdateManyWithoutLinkedRsvpNestedInput
     InvitationGuestGroup?: InvitationGuestGroupUpdateOneWithoutInvitationRSVPNestedInput
   }
 
@@ -51361,6 +52217,11 @@ export namespace Prisma {
     attending?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
+    linkedGuests?: InvitationGuestGroupUncheckedUpdateManyWithoutLinkedRsvpNestedInput
   }
 
   export type InvitationRSVPUncheckedUpdateManyWithoutSubInput = {
@@ -51378,6 +52239,10 @@ export namespace Prisma {
     attending?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationDressColorCreateManyGroupInput = {
@@ -51505,6 +52370,10 @@ export namespace Prisma {
     createdAt?: Date | string | null
     subId?: number | null
     subTitle?: string | null
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationRSVPUpdateWithoutInvitationGuestGroupInput = {
@@ -51519,7 +52388,12 @@ export namespace Prisma {
     attending?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
     invitation?: InvitationUpdateOneWithoutInvitationRSVPNestedInput
+    linkedGuests?: InvitationGuestGroupUpdateManyWithoutLinkedRsvpNestedInput
     sub?: InvitationSubUpdateOneWithoutRsvpListNestedInput
   }
 
@@ -51538,6 +52412,11 @@ export namespace Prisma {
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subId?: NullableIntFieldUpdateOperationsInput | number | null
     subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
+    linkedGuests?: InvitationGuestGroupUncheckedUpdateManyWithoutLinkedRsvpNestedInput
   }
 
   export type InvitationRSVPUncheckedUpdateManyWithoutInvitationGuestGroupInput = {
@@ -51555,6 +52434,10 @@ export namespace Prisma {
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subId?: NullableIntFieldUpdateOperationsInput | number | null
     subTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    companionList?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type InvitationSeatAssignmentCreateManyInvitationSeatingTableInput = {

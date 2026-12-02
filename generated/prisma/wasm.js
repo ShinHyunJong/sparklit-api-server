@@ -294,7 +294,11 @@ exports.Prisma.InvitationRSVPScalarFieldEnum = {
   attending: 'attending',
   createdAt: 'createdAt',
   subId: 'subId',
-  subTitle: 'subTitle'
+  subTitle: 'subTitle',
+  firstName: 'firstName',
+  middleName: 'middleName',
+  lastName: 'lastName',
+  companionList: 'companionList'
 };
 
 exports.Prisma.InvitationSubScalarFieldEnum = {
@@ -456,7 +460,13 @@ exports.Prisma.InvitationGuestGroupScalarFieldEnum = {
   memo: 'memo',
   order: 'order',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  firstName: 'firstName',
+  middleName: 'middleName',
+  lastName: 'lastName',
+  linkedRsvpId: 'linkedRsvpId',
+  linkedAs: 'linkedAs',
+  linkedCompanionIndex: 'linkedCompanionIndex'
 };
 
 exports.Prisma.InvitationSeatAssignmentScalarFieldEnum = {
@@ -620,7 +630,10 @@ exports.Prisma.InvitationRSVPOrderByRelevanceFieldEnum = {
   phone: 'phone',
   remark: 'remark',
   food: 'food',
-  subTitle: 'subTitle'
+  subTitle: 'subTitle',
+  firstName: 'firstName',
+  middleName: 'middleName',
+  lastName: 'lastName'
 };
 
 exports.Prisma.InvitationSubOrderByRelevanceFieldEnum = {
@@ -703,7 +716,11 @@ exports.Prisma.InvitationGuestGroupOrderByRelevanceFieldEnum = {
   name: 'name',
   password: 'password',
   rsvpTitle: 'rsvpTitle',
-  memo: 'memo'
+  memo: 'memo',
+  firstName: 'firstName',
+  middleName: 'middleName',
+  lastName: 'lastName',
+  linkedAs: 'linkedAs'
 };
 
 exports.Prisma.InvitationSeatingTableOrderByRelevanceFieldEnum = {
