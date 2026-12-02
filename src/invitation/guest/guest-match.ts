@@ -83,7 +83,6 @@ export function fullName(parts: NameParts): string {
 // separately) or a single free-text name (responses from the old form).
 type Candidate = Person & {
   first: string | null;
-  middle: string | null;
   last: string | null;
   words: string[];
 };
@@ -104,7 +103,6 @@ function candidate(
       ...base,
       name: fullName(parts),
       first,
-      middle: normalizeName(parts?.middleName ?? ''),
       last,
       words: [],
     };
@@ -114,7 +112,7 @@ function candidate(
   const list = words(normalizeName(name));
   while (list.length > 1 && TITLES.has(list[0])) list.shift();
   while (list.length > 1 && SUFFIXES.has(list[list.length - 1])) list.pop();
-  return { ...base, name, first: null, middle: null, last: null, words: list };
+  return { ...base, name, first: null, last: null, words: list };
 }
 
 function parseNameList(value: string | null): string[] {
@@ -154,17 +152,15 @@ function people(rsvp: RsvpRow): Candidate[] {
   return result;
 }
 
-// The person's middle name relative to this guest, or null when the person
-// is not this guest at all.
-function middleIfMatch(
+// The words of the person's name left over between this guest's first and
+// last name ('' when none), or null when the person is not this guest at all.
+function wordsBetween(
   first: string,
   last: string,
   person: Candidate,
 ): string | null {
   if (person.first !== null) {
-    return person.first === first && person.last === last
-      ? (person.middle ?? '')
-      : null;
+    return person.first === first && person.last === last ? '' : null;
   }
   const firstWords = words(first);
   const lastWords = words(last);
@@ -178,21 +174,19 @@ function middleIfMatch(
   return all.slice(firstWords.length, all.length - lastWords.length).join(' ');
 }
 
-// How well a person's name fits a guest: 0 = not this guest, 1 = first and
-// last fit but the person wrote a middle name the guest row does not have,
-// 2 = nothing left unexplained. Two different middle names never fit; an
-// initial counts as the same middle name.
+// How well a person's name fits a guest. Only first and last name count;
+// the middle name is never compared. 0 = not this guest. 2 = first and last
+// are exactly the guest's. 1 = a single free-text name that starts with the
+// guest's first name and ends with their last, with other words in between
+// ("Juan Dela Cruz" for Juan / Cruz) — a looser fit that loses to an exact
+// one ("Juan" / "Dela Cruz").
 function fitOf(
-  entry: { first: string; middle: string; last: string },
+  entry: { first: string; last: string },
   person: Candidate,
 ): number {
-  const middle = middleIfMatch(entry.first, entry.last, person);
-  if (middle === null) return 0;
-  if (!middle) return 2;
-  if (!entry.middle) return 1;
-  return middle.startsWith(entry.middle) || entry.middle.startsWith(middle)
-    ? 2
-    : 0;
+  const between = wordsBetween(entry.first, entry.last, person);
+  if (between === null) return 0;
+  return person.first !== null || !between ? 2 : 1;
 }
 
 /** People the couple said are not this guest ("Not this reply"). */
@@ -243,7 +237,6 @@ export function matchGuests(
     .map((guest) => ({
       guest,
       first: normalizeName(guest.firstName ?? ''),
-      middle: normalizeName(guest.middleName ?? ''),
       last: normalizeName(guest.lastName ?? ''),
     }))
     .filter((entry) => entry.first && entry.last);

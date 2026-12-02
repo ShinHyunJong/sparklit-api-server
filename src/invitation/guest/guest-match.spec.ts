@@ -166,16 +166,12 @@ describe('guest-match', () => {
     ).toBe(0);
   });
 
-  it('uses the middle name to tell namesakes apart', () => {
+  it('never uses the middle name: namesakes stay unmatched even with middles', () => {
     const a = guest('Maria', 'Santos', { middleName: 'Cruz' });
     const b = guest('Maria', 'Santos', { middleName: 'Reyes' });
-    const c = guest('Maria', 'Santos');
-    const rCruz = structured('Maria', 'Santos', { middleName: 'cruz' });
+    const rCruz = structured('Maria', 'Santos', { middleName: 'Cruz' });
     const rReyes = rsvp({ name: 'Maria Reyes Santos' });
-    const { matches } = matchGuests([a, b, c], [rCruz, rReyes]);
-    expect(matches.get(a.id)?.rsvpId).toBe(rCruz.id);
-    expect(matches.get(b.id)?.rsvpId).toBe(rReyes.id);
-    expect(matches.has(c.id)).toBe(false);
+    expect(matchGuests([a, b], [rCruz, rReyes]).matches.size).toBe(0);
   });
 
   it('never assigns one person to two guests', () => {
@@ -288,10 +284,16 @@ describe('guest-match', () => {
     expect(matchGuests([a, b], [r]).matches.size).toBe(0);
   });
 
-  it('does not match when both middle names are given and differ', () => {
+  it('matches on first and last even when the middle names differ', () => {
     const g = guest('Maria', 'Santos', { middleName: 'Cruz' });
     const r = structured('Maria', 'Santos', { middleName: 'Reyes' });
-    expect(matchGuests([g], [r]).matches.size).toBe(0);
+    expect(matchGuests([g], [r]).matches.get(g.id)?.rsvpId).toBe(r.id);
+  });
+
+  it('matches a legacy name whose middle differs from the guest middle', () => {
+    const g = guest('Maria', 'Santos', { middleName: 'Cruz' });
+    const r = rsvp({ name: 'Maria Reyes Santos' });
+    expect(matchGuests([g], [r]).matches.get(g.id)?.rsvpId).toBe(r.id);
   });
 
   it('treats a middle initial as the same middle name', () => {
