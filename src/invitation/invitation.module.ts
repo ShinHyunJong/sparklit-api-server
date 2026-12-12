@@ -12,6 +12,8 @@ import { InvitationMigrationService } from './invitation.migration.service';
 import { GuestGroupController } from './guest-group.controller';
 import { GuestGroupService } from './guest-group.service';
 import { GuestService } from './guest/guest.service';
+import { SeatingController } from './seating/seating.controller';
+import { SeatingService } from './seating/seating.service';
 import { PaymentMethodController } from './payment-method.controller';
 import { PaymentMethodService } from './payment-method.service';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -28,6 +30,7 @@ import { NestjsFormDataModule, MemoryStoredFile } from 'nestjs-form-data';
     InvitationFaqController,
     InvitationMigrationController,
     GuestGroupController,
+    SeatingController,
     PaymentMethodController,
     SubController,
   ],
@@ -39,6 +42,7 @@ import { NestjsFormDataModule, MemoryStoredFile } from 'nestjs-form-data';
     InvitationMigrationService,
     GuestGroupService,
     GuestService,
+    SeatingService,
     PaymentMethodService,
     SubService,
     PrismaService,
