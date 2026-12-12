@@ -58,8 +58,6 @@ describe('Sub rows stay out of wedding-level paths', () => {
 
   it.each([
     ['createCheckoutSession', (s: PaymentService) => s.createCheckoutSession(42, 9, 'PREMIUM' as any)],
-    ['createUpgradeCheckoutSession', (s: PaymentService) => s.createUpgradeCheckoutSession(42, 9)],
-    ['getUpgradeInfo', (s: PaymentService) => s.getUpgradeInfo(42, 9)],
   ])('%s never finds a Sub row', async (_name, call) => {
     const service = new PaymentService(fakePrisma as any, {} as any);
     await expect(call(service)).rejects.toBeInstanceOf(BadRequestException);

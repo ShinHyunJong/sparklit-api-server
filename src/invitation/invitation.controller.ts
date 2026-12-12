@@ -19,7 +19,7 @@ import {
   UpdateMainPhotoDto,
 } from './dto/update-invitation.dto';
 import { FormDataRequest, MemoryStoredFile } from 'nestjs-form-data';
-import { RsvpDto, UpdateRsvpDto } from './dto/rsvp.dto';
+import { AddRsvpDto, RsvpDto, UpdateRsvpDto } from './dto/rsvp.dto';
 import { CheckUniqueIdDto, UpdateUniqueIdDto } from './dto/unique-id.dto';
 import { UpdateInvitationMetaDto } from './dto/update-meta.dto';
 import { UpdateEntourageDto } from './dto/update-entourage.dto';
@@ -244,6 +244,17 @@ export class InvitationController {
   @Post('rsvp/:uniqueId')
   postRSVP(@Param('uniqueId') uniqueId: string, @Body() body: RsvpDto) {
     return this.invitationService.postRSVP(uniqueId, body);
+  }
+
+  // The couple adds a guest themselves (no mail, owner only).
+  @UseGuards(JwtAuthGuard)
+  @Post('rsvp/:uniqueId/manual')
+  addRSVP(
+    @Req() req,
+    @Param('uniqueId') uniqueId: string,
+    @Body() body: AddRsvpDto,
+  ) {
+    return this.invitationService.addRSVP(uniqueId, req.user.id, body);
   }
 
   @UseGuards(JwtAuthGuard)

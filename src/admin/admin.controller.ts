@@ -60,7 +60,7 @@ export class AdminController {
   @Put('/invitations/:id/billing')
   updateBilling(
     @Param('id') id: string,
-    @Body() body: { billingStatus: 'TRIAL' | 'PAID'; currentPlanCode: 'STANDARD' | 'PREMIUM' | null },
+    @Body() body: { billingStatus: 'TRIAL' | 'PAID'; currentPlanCode: 'PREMIUM' | null },
   ) {
     return this.adminService.updateInvitationBillingStatus(
       Number(id),

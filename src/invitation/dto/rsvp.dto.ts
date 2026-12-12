@@ -97,6 +97,40 @@ export class RsvpDto {
   guestGroupId?: number;
 }
 
+/** A guest the couple adds themselves on the Manage Guests page. */
+export class AddRsvpDto {
+  @IsString()
+  @MaxLength(NAME_PART_MAX)
+  firstName: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(NAME_PART_MAX)
+  middleName?: string | null;
+
+  @IsString()
+  @MaxLength(NAME_PART_MAX)
+  lastName: string;
+
+  @IsBoolean()
+  attending: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  pax?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  phone?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  email?: string;
+}
+
 export class UpdateRsvpDto {
   @IsOptional()
   @IsString()

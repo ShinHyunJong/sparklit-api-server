@@ -14,7 +14,7 @@ import {
 } from './dto/update-invitation.dto';
 import dayjs from 'dayjs';
 import { deleteFromS3, upload2S3 } from 'src/helpers/s3.helper';
-import { RsvpDto, UpdateRsvpDto } from './dto/rsvp.dto';
+import { AddRsvpDto, RsvpDto, UpdateRsvpDto } from './dto/rsvp.dto';
 import { postRSVPmail } from 'src/utils/mailjet.util';
 import { fullName } from './guest/guest-match';
 import { MemoryStoredFile } from 'nestjs-form-data';
@@ -201,14 +201,11 @@ export class InvitationService {
     });
     if (!row || row.user?.isAdmin) return;
     // A Sub follows its original: locked when the original is, and editable
-    // only while the original is still PAID + PREMIUM.
+    // only while the original is still PAID.
     const parent = row.asSub?.invitation;
-    if (
-      parent &&
-      !(parent.billingStatus === 'PAID' && parent.currentPlanCode === 'PREMIUM')
-    ) {
+    if (parent && parent.billingStatus !== 'PAID') {
       throw new BadRequestException(
-        'Upgrade to PREMIUM to edit this invitation.',
+        'Purchase a plan to edit this invitation.',
       );
     }
     const inv = parent ?? row;
@@ -1209,6 +1206,56 @@ export class InvitationService {
       rsvpDashboardUrl: `https://sparklit.co/rsvp?uid=${wedding.uniqueId}`,
     });
     return result;
+  }
+
+  /**
+   * The couple adds a guest themselves. Stored as a response of the wedding
+   * (no group invitation), so it shows in the same list as guests' replies;
+   * no notification mail is sent.
+   */
+  async addRSVP(uniqueId: string, userId: number, body: AddRsvpDto) {
+    const wedding = await this.findOwnedWedding(uniqueId, userId);
+
+    const person = this.nameParts(body);
+    if (!person) {
+      throw new BadRequestException('Please enter a first and last name.');
+    }
+    const guestName = fullName(person);
+    if (guestName.length > 100) {
+      throw new BadRequestException('That name is too long.');
+    }
+
+    const billing = await this.prismaService.invitation.findUnique({
+      where: { id: wedding.id },
+      select: {
+        billingStatus: true,
+        _count: { select: { invitationRSVP: true } },
+      },
+    });
+    if (
+      billing?.billingStatus !== 'PAID' &&
+      (billing?._count?.invitationRSVP ?? 0) >= 5
+    ) {
+      throw new BadRequestException(
+        'RSVP limit reached. Upgrade your plan to add more guests.',
+      );
+    }
+
+    const row = await this.prismaService.invitationRSVP.create({
+      data: {
+        invitationId: wedding.id,
+        subId: null,
+        name: guestName,
+        firstName: person.firstName,
+        middleName: person.middleName,
+        lastName: person.lastName,
+        attending: body.attending,
+        pax: body.pax ?? 1,
+        phone: body.phone?.trim() || null,
+        email: body.email?.trim() || null,
+      },
+    });
+    return this.withGuestNameList(row);
   }
 
   async getRSVPlist(uniqueId: string, userId: number) {

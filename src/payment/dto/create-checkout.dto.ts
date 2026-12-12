@@ -1,7 +1,7 @@
 import { IsEnum, IsInt, IsOptional, IsUrl, Min } from 'class-validator';
 
+// Single paid plan: every checkout is PREMIUM.
 enum PlanCode {
-  STANDARD = 'STANDARD',
   PREMIUM = 'PREMIUM',
 }
 

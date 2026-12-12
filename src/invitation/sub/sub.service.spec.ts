@@ -97,10 +97,11 @@ describe('SubService', () => {
     service = new SubService(prisma as any, invitationService as any);
   });
 
-  it('refuses when the original is not PAID + PREMIUM', async () => {
+  it('refuses when the original is not PAID', async () => {
     prisma.invitation.findUnique.mockResolvedValue({
       ...original(),
-      currentPlanCode: 'STANDARD',
+      billingStatus: 'TRIAL',
+      currentPlanCode: null,
     });
     await expect(
       service.create('orig', 42, { title: 'Friends', mode: 'copy' }),

@@ -582,8 +582,11 @@ export class AdminService {
   async updateInvitationBillingStatus(
     invitationId: number,
     billingStatus: 'TRIAL' | 'PAID',
-    currentPlanCode: 'STANDARD' | 'PREMIUM' | null,
+    requestedPlanCode: 'PREMIUM' | null,
   ) {
+    // Single paid plan: a PAID invitation is always PREMIUM.
+    const currentPlanCode: 'PREMIUM' | null =
+      billingStatus === 'PAID' ? 'PREMIUM' : requestedPlanCode;
     const invitation = await this.prismaService.invitation.findUnique({
       where: { id: invitationId },
     });

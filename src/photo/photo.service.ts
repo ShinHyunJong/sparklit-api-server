@@ -86,7 +86,7 @@ export class PhotoService {
       });
       if (existingCount + uploadingPhotos.length > planFeatures.maxPhotos) {
         throw new BadRequestException(
-          `Photo limit reached (max: ${planFeatures.maxPhotos}). ${planFeatures.maxPhotos < 30 ? 'Upgrade to Premium for up to 30 photos.' : ''}`,
+          `Photo limit reached (max: ${planFeatures.maxPhotos}). ${planFeatures.maxPhotos < 30 ? 'Purchase a plan for up to 30 photos.' : ''}`,
         );
       }
     }

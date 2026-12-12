@@ -91,7 +91,7 @@ describe('GuestService', () => {
         user: { isAdmin: false },
         asSub: {
           invitationId: 1,
-          invitation: { billingStatus: 'PAID', currentPlanCode: 'STANDARD' },
+          invitation: { billingStatus: 'PAID', currentPlanCode: 'PREMIUM' },
         },
       });
 
@@ -105,7 +105,8 @@ describe('GuestService', () => {
       expect(fakePrisma.invitationRSVP.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ where: { invitationId: 1 } }),
       );
-      expect(result.limit).toBe(50);
+      // The limit comes from the wedding (PAID = unlimited), not the copy.
+      expect(result.limit).toBe(-1);
     });
 
     it('returns each guest with the response they matched', async () => {
@@ -224,18 +225,14 @@ describe('GuestService', () => {
       expect(fakePrisma.invitationGuestGroup.create).not.toHaveBeenCalled();
     });
 
-    it('stops at the plan limit, counting only real guests', async () => {
+    it('has no guest limit on a paid invitation, whatever its plan code', async () => {
       fakePrisma.invitation.findFirst.mockResolvedValue({
         ...premium,
         currentPlanCode: 'STANDARD',
       });
-      fakePrisma.invitationGuestGroup.count.mockResolvedValue(50);
-      await expect(
-        service.create('orig', 42, { firstName: 'Maria', lastName: 'Santos' }),
-      ).rejects.toBeInstanceOf(ForbiddenException);
-      expect(fakePrisma.invitationGuestGroup.count).toHaveBeenCalledWith({
-        where: { invitationId: 1, firstName: { not: null } },
-      });
+      fakePrisma.invitationGuestGroup.count.mockResolvedValue(500);
+      await service.create('orig', 42, { firstName: 'Maria', lastName: 'Santos' });
+      expect(fakePrisma.invitationGuestGroup.create).toHaveBeenCalled();
     });
 
     it('lets an admin past the limit', async () => {

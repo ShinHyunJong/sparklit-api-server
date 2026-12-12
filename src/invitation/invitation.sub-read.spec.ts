@@ -100,7 +100,7 @@ describe('InvitationService — reading a Sub', () => {
     expect(result.subCount).toBe(2);
   });
 
-  it('assertNotLocked(sub) refuses edits once the original is no longer PREMIUM', async () => {
+  it('assertNotLocked(sub) refuses edits once the original is no longer PAID', async () => {
     fakePrisma.invitation.findUnique.mockResolvedValue({
       ...subRow,
       asSub: {
@@ -114,7 +114,7 @@ describe('InvitationService — reading a Sub', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
-  it('assertNotLocked(sub) allows edits while the original is PREMIUM', async () => {
+  it('assertNotLocked(sub) allows edits while the original is PAID', async () => {
     fakePrisma.invitation.findUnique.mockResolvedValue(subRow);
 
     await expect(

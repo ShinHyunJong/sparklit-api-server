@@ -190,11 +190,10 @@ export class SubService {
     }
     const title = this.normalizeTitle(dto.title);
     const access = this.accessColumns(dto.isPrivate === true, dto.password);
-    const isPremium =
-      parent.billingStatus === 'PAID' && parent.currentPlanCode === 'PREMIUM';
-    if (!isPremium && !parent.user?.isAdmin) {
+    const isPaid = parent.billingStatus === 'PAID';
+    if (!isPaid && !parent.user?.isAdmin) {
       throw new ForbiddenException(
-        'Group invitations are available on the PREMIUM plan.',
+        'Group invitations are available after purchase.',
       );
     }
     await this.invitationService.assertNotLocked(uniqueId);

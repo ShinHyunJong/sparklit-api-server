@@ -8,15 +8,6 @@ export const PLAN_FEATURES = {
     allowSeatingTable: false,
     maxSubs: 0,
   },
-  STANDARD: {
-    maxPhotos: 20,
-    allowCustomMusic: false,
-    allowPasswordProtection: false,
-    maxGuests: 50,
-    allowLayoutOverride: false,
-    allowSeatingTable: false,
-    maxSubs: 0,
-  },
   PREMIUM: {
     maxPhotos: 30,
     allowCustomMusic: true,
@@ -34,10 +25,10 @@ export function getEffectivePlanFeatures(
   billingStatus: string | null,
   currentPlanCode: string | null,
 ): PlanFeatures {
-  if (billingStatus === 'PAID' && currentPlanCode === 'STANDARD') {
-    return PLAN_FEATURES.STANDARD;
-  }
-  if (billingStatus === 'PAID' && currentPlanCode === 'PREMIUM') {
+  // Single paid plan: any PAID invitation gets every feature, whatever
+  // plan code the row carries.
+  void currentPlanCode;
+  if (billingStatus === 'PAID') {
     return PLAN_FEATURES.PREMIUM;
   }
   return PLAN_FEATURES.TRIAL;
