@@ -218,29 +218,30 @@ model InvitationCoverPhoto {
 }
 
 model InvitationRSVP {
-  id                   Int                    @id @default(autoincrement()) @db.UnsignedInt
-  invitationId         Int?                   @db.UnsignedInt
-  guestGroupId         Int?                   @db.UnsignedInt
-  side                 String?                @db.VarChar(10)
-  name                 String?                @db.VarChar(100)
-  guestNameList        String?                @db.Text
-  email                String?                @db.VarChar(255)
-  phone                String?                @db.VarChar(20)
-  remark               String?                @db.Text
-  food                 String?                @db.Text
-  pax                  Int?
-  attending            Boolean?
-  createdAt            DateTime?              @default(now()) @db.Timestamp(0)
-  invitation           Invitation?            @relation(fields: [invitationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "InvitationRSVP_ibfk_1")
-  subId                Int?                   @db.UnsignedInt
-  subTitle             String?                @db.VarChar(100)
-  firstName            String?                @db.VarChar(50)
-  middleName           String?                @db.VarChar(50)
-  lastName             String?                @db.VarChar(50)
-  companionList        Json?
-  linkedGuests         InvitationGuestGroup[] @relation("GuestLinkedRsvp")
-  InvitationGuestGroup InvitationGuestGroup?  @relation(fields: [guestGroupId], references: [id], onUpdate: NoAction, map: "fk_rsvp_guest_group")
-  sub                  InvitationSub?         @relation(fields: [subId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "fk_rsvp_sub")
+  id                       Int                        @id @default(autoincrement()) @db.UnsignedInt
+  invitationId             Int?                       @db.UnsignedInt
+  guestGroupId             Int?                       @db.UnsignedInt
+  side                     String?                    @db.VarChar(10)
+  name                     String?                    @db.VarChar(100)
+  guestNameList            String?                    @db.Text
+  email                    String?                    @db.VarChar(255)
+  phone                    String?                    @db.VarChar(20)
+  remark                   String?                    @db.Text
+  food                     String?                    @db.Text
+  pax                      Int?
+  attending                Boolean?
+  createdAt                DateTime?                  @default(now()) @db.Timestamp(0)
+  invitation               Invitation?                @relation(fields: [invitationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "InvitationRSVP_ibfk_1")
+  subId                    Int?                       @db.UnsignedInt
+  subTitle                 String?                    @db.VarChar(100)
+  firstName                String?                    @db.VarChar(50)
+  middleName               String?                    @db.VarChar(50)
+  lastName                 String?                    @db.VarChar(50)
+  companionList            Json?
+  linkedGuests             InvitationGuestGroup[]     @relation("GuestLinkedRsvp")
+  InvitationGuestGroup     InvitationGuestGroup?      @relation(fields: [guestGroupId], references: [id], onUpdate: NoAction, map: "fk_rsvp_guest_group")
+  sub                      InvitationSub?             @relation(fields: [subId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "fk_rsvp_sub")
+  InvitationSeatAssignment InvitationSeatAssignment[]
 
   @@index([invitationId], map: "invitationId")
   @@index([guestGroupId], map: "idx_rsvp_guest_group")
@@ -478,13 +479,17 @@ model InvitationGuestGroup {
 model InvitationSeatAssignment {
   id                     Int                    @id @default(autoincrement()) @db.UnsignedInt
   seatingTableId         Int                    @db.UnsignedInt
-  guestGroupId           Int                    @unique(map: "uk_guest_seat") @db.UnsignedInt
+  guestGroupId           Int?                   @unique(map: "uk_guest_seat") @db.UnsignedInt
+  rsvpId                 Int?                   @db.UnsignedInt
+  personIndex            Int?
   seatNumber             Int?                   @db.UnsignedInt
   createdAt              DateTime?              @default(now()) @db.DateTime(0)
-  InvitationGuestGroup   InvitationGuestGroup   @relation(fields: [guestGroupId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_seat_assignment_guest")
+  InvitationGuestGroup   InvitationGuestGroup?  @relation(fields: [guestGroupId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_seat_assignment_guest")
+  InvitationRSVP         InvitationRSVP?        @relation(fields: [rsvpId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_seat_assignment_rsvp")
   InvitationSeatingTable InvitationSeatingTable @relation(fields: [seatingTableId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_seat_assignment_table")
 
   @@unique([seatingTableId, seatNumber], map: "uk_seat_assignment")
+  @@unique([rsvpId, personIndex], map: "uk_seat_person")
   @@index([seatingTableId], map: "idx_seat_assignment_table")
 }
 
@@ -493,6 +498,7 @@ model InvitationSeatingTable {
   invitationId             Int                        @db.UnsignedInt
   name                     String                     @db.VarChar(100)
   capacity                 Int                        @default(10) @db.UnsignedInt
+  shape                    String                     @default("round") @db.VarChar(10)
   order                    Int?                       @default(0) @db.UnsignedInt
   createdAt                DateTime?                  @default(now()) @db.DateTime(0)
   updatedAt                DateTime?                  @default(now()) @db.DateTime(0)

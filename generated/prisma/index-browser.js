@@ -474,6 +474,8 @@ exports.Prisma.InvitationSeatAssignmentScalarFieldEnum = {
   id: 'id',
   seatingTableId: 'seatingTableId',
   guestGroupId: 'guestGroupId',
+  rsvpId: 'rsvpId',
+  personIndex: 'personIndex',
   seatNumber: 'seatNumber',
   createdAt: 'createdAt'
 };
@@ -483,6 +485,7 @@ exports.Prisma.InvitationSeatingTableScalarFieldEnum = {
   invitationId: 'invitationId',
   name: 'name',
   capacity: 'capacity',
+  shape: 'shape',
   order: 'order',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -725,7 +728,8 @@ exports.Prisma.InvitationGuestGroupOrderByRelevanceFieldEnum = {
 };
 
 exports.Prisma.InvitationSeatingTableOrderByRelevanceFieldEnum = {
-  name: 'name'
+  name: 'name',
+  shape: 'shape'
 };
 
 exports.Prisma.InvitationPaymentMethodOrderByRelevanceFieldEnum = {
