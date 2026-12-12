@@ -30,6 +30,11 @@ describe('InvitationService — RSVP name parts', () => {
       updateMany: jest.fn(),
     },
     invitationGuestGroup: { updateMany: jest.fn() },
+    invitationSeatAssignment: {
+      findMany: jest.fn().mockResolvedValue([]),
+      deleteMany: jest.fn(),
+      updateMany: jest.fn(),
+    },
   };
   let service: InvitationService;
   const created = () => fakePrisma.invitationRSVP.create.mock.calls[0][0].data;
@@ -40,6 +45,8 @@ describe('InvitationService — RSVP name parts', () => {
     fakePrisma.invitation.findUnique.mockResolvedValue(wedding);
     fakePrisma.invitation.findFirst.mockResolvedValue({ id: 1, asSub: null });
     fakePrisma.invitationRSVP.updateMany.mockResolvedValue({ count: 1 });
+    // resetAllMocks drops the default above: no seats.
+    fakePrisma.invitationSeatAssignment.findMany.mockResolvedValue([]);
     fakePrisma.invitationRSVP.findUnique.mockResolvedValue({
       id: 7,
       guestNameList: null,

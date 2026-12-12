@@ -17,6 +17,7 @@ import { deleteFromS3, upload2S3 } from 'src/helpers/s3.helper';
 import { AddRsvpDto, RsvpDto, UpdateRsvpDto } from './dto/rsvp.dto';
 import { postRSVPmail } from 'src/utils/mailjet.util';
 import { fullName } from './guest/guest-match';
+import { syncSeatsForRsvp } from './seating/seat-sync';
 import { MemoryStoredFile } from 'nestjs-form-data';
 import { getTimezoneByCountry } from 'src/helpers/timezone.helper';
 import { formatTimeValue } from 'src/helpers/time.helper';
@@ -1430,6 +1431,38 @@ export class InvitationService {
         },
       });
       return this.withGuestNameList(existing);
+    }
+
+    // Seats belong to the people of the response. They are freed or moved
+    // before the row changes, so a failure in between can leave a seat empty
+    // but never hand it to someone else.
+    if (
+      updateData.attending !== undefined ||
+      updateData.pax !== undefined ||
+      updateData.companionList !== undefined ||
+      updateData.guestNameList !== undefined
+    ) {
+      const before = await this.prismaService.invitationRSVP.findFirst({
+        where: { id: rsvpId, invitationId: invitation.id },
+        select: {
+          attending: true,
+          pax: true,
+          companionList: true,
+          guestNameList: true,
+        },
+      });
+      if (!before) throw new NotFoundException('RSVP not found.');
+      const pick = <T>(next: T | undefined, current: T) =>
+        next === undefined ? current : next;
+      await syncSeatsForRsvp(this.prismaService, rsvpId, before, {
+        attending: pick(updateData.attending, before.attending),
+        pax: pick(updateData.pax, before.pax),
+        companionList:
+          updateData.companionList === Prisma.DbNull
+            ? null
+            : pick(updateData.companionList, before.companionList),
+        guestNameList: pick(updateData.guestNameList, before.guestNameList),
+      });
     }
 
     const result = await this.prismaService.invitationRSVP.updateMany({
