@@ -35,12 +35,15 @@ describe('InvitationService — RSVP name parts', () => {
       deleteMany: jest.fn(),
       updateMany: jest.fn(),
     },
+    // updateRSVP runs its writes in a transaction; the fake is its own client.
+    $transaction: jest.fn(),
   };
   let service: InvitationService;
   const created = () => fakePrisma.invitationRSVP.create.mock.calls[0][0].data;
 
   beforeEach(() => {
     jest.resetAllMocks();
+    fakePrisma.$transaction.mockImplementation((fn) => fn(fakePrisma));
     (postRSVPmail as jest.Mock).mockResolvedValue({ ok: true });
     fakePrisma.invitation.findUnique.mockResolvedValue(wedding);
     fakePrisma.invitation.findFirst.mockResolvedValue({ id: 1, asSub: null });

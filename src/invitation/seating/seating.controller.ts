@@ -51,25 +51,20 @@ export class SeatingController {
   @Put(':uniqueId/seating-tables/:id')
   updateTable(
     @Param('uniqueId') uniqueId: string,
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateSeatingTableDto,
     @Req() req,
   ) {
-    return this.seatingService.updateTable(
-      uniqueId,
-      req.user.id,
-      Number(id),
-      body,
-    );
+    return this.seatingService.updateTable(uniqueId, req.user.id, id, body);
   }
 
   @Delete(':uniqueId/seating-tables/:id')
   deleteTable(
     @Param('uniqueId') uniqueId: string,
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Req() req,
   ) {
-    return this.seatingService.deleteTable(uniqueId, req.user.id, Number(id));
+    return this.seatingService.deleteTable(uniqueId, req.user.id, id);
   }
 
   @Post(':uniqueId/seating-tables/:id/assign')

@@ -25,8 +25,7 @@ const fakePrisma: any = {
     ),
     findMany: jest.fn(),
     create: jest.fn(),
-    delete: jest.fn(),
-    deleteMany: jest.fn(),
+    deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
   },
   $transaction: jest.fn((arg) =>
     typeof arg === 'function' ? arg(fakePrisma) : Promise.all(arg),
@@ -62,6 +61,7 @@ describe('SeatingService assign', () => {
       capacity: 4,
     });
     fakePrisma.invitationRSVP.findFirst.mockResolvedValue(attending());
+    assignment.deleteMany.mockResolvedValue({ count: 1 });
   });
 
   it('list: locked wedding reads nothing', async () => {
@@ -110,6 +110,12 @@ describe('SeatingService assign', () => {
             InvitationRSVP: null,
           },
           {
+            seatNumber: 2,
+            rsvpId: 10,
+            personIndex: -1,
+            InvitationRSVP: attending(),
+          },
+          {
             seatNumber: 1,
             rsvpId: 10,
             personIndex: 0,
@@ -147,15 +153,20 @@ describe('SeatingService assign', () => {
       personIndex: 1,
       seatNumber: 3,
     });
-    expect(assignment.delete).toHaveBeenCalledWith({ where: { id: 50 } });
-    expect(assignment.delete.mock.invocationCallOrder[0]).toBeLessThan(
+    expect(assignment.deleteMany).toHaveBeenCalledWith({ where: { id: 50 } });
+    expect(assignment.deleteMany.mock.invocationCallOrder[0]).toBeLessThan(
       assignment.create.mock.invocationCallOrder[0],
     );
   });
 
   it('assign: seated guest onto a taken seat swaps', async () => {
     mine = { id: 50, seatingTableId: 1, seatNumber: 2 };
-    occupant = { id: 60, rsvpId: 11, personIndex: 0 };
+    occupant = {
+      id: 60,
+      rsvpId: 11,
+      personIndex: 0,
+      InvitationRSVP: attending(),
+    };
     await service.assign('u', 1, 2, {
       rsvpId: 10,
       personIndex: 1,
@@ -184,7 +195,7 @@ describe('SeatingService assign', () => {
       seatNumber: 3,
     });
     expect(assignment.create).toHaveBeenCalledTimes(1);
-    expect(assignment.delete).toHaveBeenCalledWith({ where: { id: 60 } });
+    expect(assignment.deleteMany).toHaveBeenCalledWith({ where: { id: 60 } });
   });
 
   it('assign: a legacy row in the seat is dropped', async () => {
@@ -196,7 +207,39 @@ describe('SeatingService assign', () => {
       seatNumber: 3,
     });
     expect(assignment.create).toHaveBeenCalledTimes(1);
-    expect(assignment.delete).toHaveBeenCalledWith({ where: { id: 61 } });
+    expect(assignment.deleteMany).toHaveBeenCalledWith({ where: { id: 61 } });
+  });
+
+  it("assign: a declined guest's leftover seat is dropped, not swapped", async () => {
+    mine = { id: 50, seatingTableId: 1, seatNumber: 2 };
+    occupant = {
+      id: 62,
+      rsvpId: 11,
+      personIndex: 0,
+      InvitationRSVP: attending({ attending: false }),
+    };
+    await service.assign('u', 1, 2, {
+      rsvpId: 10,
+      personIndex: 1,
+      seatNumber: 3,
+    });
+    expect(assignment.deleteMany).toHaveBeenCalledWith({ where: { id: 62 } });
+    expect(assignment.create).toHaveBeenCalledTimes(1);
+    expect(assignment.create.mock.calls[0][0].data).toEqual({
+      seatingTableId: 2,
+      seatNumber: 3,
+      rsvpId: 10,
+      personIndex: 1,
+    });
+  });
+
+  it('assign: a row removed a moment ago is a 409', async () => {
+    mine = { id: 50, seatingTableId: 1, seatNumber: 2 };
+    assignment.deleteMany.mockResolvedValueOnce({ count: 0 });
+    await expect(
+      service.assign('u', 1, 2, { rsvpId: 10, personIndex: 1, seatNumber: 3 }),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(assignment.create).not.toHaveBeenCalled();
   });
 
   it('assign: same seat again is a no-op', async () => {
@@ -206,7 +249,7 @@ describe('SeatingService assign', () => {
       service.assign('u', 1, 2, { rsvpId: 10, personIndex: 1, seatNumber: 3 }),
     ).resolves.toEqual({ assigned: true });
     expect(assignment.create).not.toHaveBeenCalled();
-    expect(assignment.delete).not.toHaveBeenCalled();
+    expect(assignment.deleteMany).not.toHaveBeenCalled();
   });
 
   it('assign: seat past capacity', async () => {
@@ -255,7 +298,7 @@ describe('SeatingService assign', () => {
   });
 
   it('assign: a seat taken a moment ago is a 409', async () => {
-    assignment.create.mockRejectedValue(
+    assignment.create.mockRejectedValueOnce(
       Object.assign(new Error('dup'), { code: 'P2002' }),
     );
     await expect(

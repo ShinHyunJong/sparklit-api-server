@@ -1433,49 +1433,52 @@ export class InvitationService {
       return this.withGuestNameList(existing);
     }
 
-    // Seats belong to the people of the response. They are freed or moved
-    // before the row changes, so a failure in between can leave a seat empty
-    // but never hand it to someone else.
-    if (
-      updateData.attending !== undefined ||
-      updateData.pax !== undefined ||
-      updateData.companionList !== undefined ||
-      updateData.guestNameList !== undefined
-    ) {
-      const before = await this.prismaService.invitationRSVP.findFirst({
-        where: { id: rsvpId, invitationId: invitation.id },
-        select: {
-          attending: true,
-          pax: true,
-          companionList: true,
-          guestNameList: true,
+    // Seats belong to the people of the response. They are freed or moved in
+    // the same transaction as the row update, so the seats and the RSVP row
+    // commit or roll back together.
+    await this.prismaService.$transaction(async (tx) => {
+      if (
+        updateData.attending !== undefined ||
+        updateData.pax !== undefined ||
+        updateData.companionList !== undefined ||
+        updateData.guestNameList !== undefined
+      ) {
+        const before = await tx.invitationRSVP.findFirst({
+          where: { id: rsvpId, invitationId: invitation.id },
+          select: {
+            attending: true,
+            pax: true,
+            companionList: true,
+            guestNameList: true,
+          },
+        });
+        if (!before) throw new NotFoundException('RSVP not found.');
+        const pick = <T>(next: T | undefined, current: T) =>
+          next === undefined ? current : next;
+        await syncSeatsForRsvp(tx, rsvpId, before, {
+          attending: pick(updateData.attending, before.attending),
+          pax: pick(updateData.pax, before.pax),
+          companionList:
+            updateData.companionList === Prisma.DbNull
+              ? null
+              : pick(updateData.companionList, before.companionList),
+          guestNameList: pick(updateData.guestNameList, before.guestNameList),
+        });
+      }
+
+      const updatedRows = await tx.invitationRSVP.updateMany({
+        where: {
+          id: rsvpId,
+          invitationId: invitation.id,
         },
+        data: updateData,
       });
-      if (!before) throw new NotFoundException('RSVP not found.');
-      const pick = <T>(next: T | undefined, current: T) =>
-        next === undefined ? current : next;
-      await syncSeatsForRsvp(this.prismaService, rsvpId, before, {
-        attending: pick(updateData.attending, before.attending),
-        pax: pick(updateData.pax, before.pax),
-        companionList:
-          updateData.companionList === Prisma.DbNull
-            ? null
-            : pick(updateData.companionList, before.companionList),
-        guestNameList: pick(updateData.guestNameList, before.guestNameList),
-      });
-    }
 
-    const result = await this.prismaService.invitationRSVP.updateMany({
-      where: {
-        id: rsvpId,
-        invitationId: invitation.id,
-      },
-      data: updateData,
+      if (updatedRows.count === 0) {
+        throw new NotFoundException('RSVP not found.');
+      }
+      return updatedRows;
     });
-
-    if (result.count === 0) {
-      throw new NotFoundException('RSVP not found.');
-    }
 
     if (companionLinksStale) {
       // Manual companion links point at a position in the old list.

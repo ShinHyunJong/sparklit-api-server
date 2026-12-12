@@ -225,6 +225,7 @@ export class SeatingService {
             !seat.InvitationRSVP ||
             seat.seatNumber < 1 ||
             seat.seatNumber > table.capacity ||
+            seat.personIndex < 0 ||
             seat.personIndex >= personCount(seat.InvitationRSVP)
           ) {
             return [];
@@ -276,21 +277,38 @@ export class SeatingService {
         });
         const occupant = await tx.invitationSeatAssignment.findFirst({
           where: { seatingTableId: tableId, seatNumber },
+          include: { InvitationRSVP: { select: RSVP_SELECT } },
         });
         if (occupant && mine && occupant.id === mine.id) return;
 
-        if (mine) {
-          await tx.invitationSeatAssignment.delete({ where: { id: mine.id } });
-        }
-        if (occupant) {
-          await tx.invitationSeatAssignment.delete({
-            where: { id: occupant.id },
+        // A concurrent request may have removed the row since it was read.
+        const remove = async (id: number) => {
+          const { count } = await tx.invitationSeatAssignment.deleteMany({
+            where: { id },
           });
-        }
+          if (count === 0) {
+            throw new ConflictException(
+              'That seat was just changed. Please try again.',
+            );
+          }
+        };
+        if (mine) await remove(mine.id);
+        if (occupant) await remove(occupant.id);
         await tx.invitationSeatAssignment.create({
           data: { seatingTableId: tableId, seatNumber, rsvpId, personIndex },
         });
-        if (mine && occupant && occupant.rsvpId != null) {
+        // Only a person who can still be seated swaps back; a leftover seat
+        // (declined, out of range, legacy) is simply dropped.
+        if (
+          mine &&
+          mine.seatNumber != null &&
+          occupant &&
+          occupant.rsvpId != null &&
+          occupant.personIndex != null &&
+          occupant.personIndex >= 0 &&
+          occupant.InvitationRSVP &&
+          occupant.personIndex < personCount(occupant.InvitationRSVP)
+        ) {
           await tx.invitationSeatAssignment.create({
             data: {
               seatingTableId: mine.seatingTableId,
