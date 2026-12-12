@@ -190,6 +190,30 @@ describe('SubService', () => {
     expect(tx.invitationDressColor.createMany).not.toHaveBeenCalled();
   });
 
+  it('rsvpMaxPax given at creation overrides the copied value, in both modes', async () => {
+    prisma.invitation.findUnique.mockResolvedValue({ ...original(), rsvpMaxPax: 2 });
+    await service.create('orig', 42, { title: 'Friends', mode: 'copy', rsvpMaxPax: 5 });
+    expect(tx.invitation.create.mock.calls[0][0].data.rsvpMaxPax).toBe(5);
+
+    await service.create('orig', 42, { title: 'Family', mode: 'blank', rsvpMaxPax: 1 });
+    expect(tx.invitation.create.mock.calls[1][0].data.rsvpMaxPax).toBe(1);
+  });
+
+  it('without rsvpMaxPax a copy keeps the original value', async () => {
+    prisma.invitation.findUnique.mockResolvedValue({ ...original(), rsvpMaxPax: 2 });
+    await service.create('orig', 42, { title: 'Friends', mode: 'copy' });
+    expect(tx.invitation.create.mock.calls[0][0].data.rsvpMaxPax).toBe(2);
+  });
+
+  it('refuses an rsvpMaxPax that is not a whole number from 1 to 100', async () => {
+    for (const rsvpMaxPax of [0, -1, 1.5, 101]) {
+      await expect(
+        service.create('orig', 42, { title: 'Friends', mode: 'copy', rsvpMaxPax }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    }
+    expect(tx.invitation.create).not.toHaveBeenCalled();
+  });
+
   it('a failed S3 copy writes nothing and removes the files already copied', async () => {
     (copyInS3 as jest.Mock)
       .mockResolvedValueOnce(undefined)

@@ -5,12 +5,14 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
   Min,
 } from 'class-validator';
 
 export const SUB_TITLE_MAX = 100;
 export const SUB_PASSWORD_MAX = 100;
+export const SUB_MAX_PAX_MAX = 100;
 
 export class CreateSubDto {
   @IsString()
@@ -30,6 +32,16 @@ export class CreateSubDto {
   @IsString()
   @MaxLength(SUB_PASSWORD_MAX)
   password?: string;
+
+  /**
+   * Seats one RSVP may take on this invitation, the guest included (1 = no
+   * companions). Omitted: a copy keeps the original's value.
+   */
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(SUB_MAX_PAX_MAX)
+  rsvpMaxPax?: number;
 }
 
 export class UpdateSubDto {

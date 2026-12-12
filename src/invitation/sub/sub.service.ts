@@ -13,7 +13,12 @@ import {
   DEFAULT_WISHLIST_TEXT,
   InvitationService,
 } from '../invitation.service';
-import { CreateSubDto, SUB_TITLE_MAX, UpdateSubDto } from '../dto/sub.dto';
+import {
+  CreateSubDto,
+  SUB_MAX_PAX_MAX,
+  SUB_TITLE_MAX,
+  UpdateSubDto,
+} from '../dto/sub.dto';
 import { SHARED_INVITATION_FIELDS, copiedS3Key } from './sub.helper';
 
 export type SubSummary = {
@@ -190,6 +195,15 @@ export class SubService {
     }
     const title = this.normalizeTitle(dto.title);
     const access = this.accessColumns(dto.isPrivate === true, dto.password);
+    const maxPax = dto.rsvpMaxPax;
+    if (
+      maxPax != null &&
+      (!Number.isInteger(maxPax) || maxPax < 1 || maxPax > SUB_MAX_PAX_MAX)
+    ) {
+      throw new BadRequestException(
+        `Max. companions must be between 0 and ${SUB_MAX_PAX_MAX - 1}.`,
+      );
+    }
     const isPaid = parent.billingStatus === 'PAID';
     if (!isPaid && !parent.user?.isAdmin) {
       throw new ForbiddenException(
@@ -227,6 +241,7 @@ export class SubService {
               musicFileKey: mapKey(parent.musicFileKey),
             }),
             ...access,
+            ...(maxPax != null && { rsvpMaxPax: maxPax }),
             uniqueId: newUid,
             userId: parent.userId,
             onboardingCompletedAt: new Date(),
