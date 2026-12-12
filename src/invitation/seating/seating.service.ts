@@ -1,14 +1,41 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { BILLING_SELECT } from '../sub/sub.helper';
-import { CreateSeatingTableDto, UpdateSeatingTableDto } from './seating.dto';
+import {
+  AssignSeatDto,
+  CreateSeatingTableDto,
+  UpdateSeatingTableDto,
+} from './seating.dto';
+import { personCount } from './seat-people';
 
 const LOCKED = 'Purchase a plan to use seating tables.';
+
+export type SeatView = {
+  seatNumber: number;
+  rsvpId: number;
+  personIndex: number;
+};
+export type TableView = {
+  id: number;
+  name: string;
+  shape: string;
+  capacity: number;
+  order: number;
+  seats: SeatView[];
+};
+
+const RSVP_SELECT = {
+  attending: true,
+  pax: true,
+  companionList: true,
+  guestNameList: true,
+} as const;
 
 @Injectable()
 export class SeatingService {
@@ -165,5 +192,141 @@ export class SeatingService {
       where: { id: tableId },
     });
     return { deleted: true };
+  }
+
+  async list(
+    uniqueId: string,
+    userId: number,
+  ): Promise<{ allowed: boolean; tables: TableView[] }> {
+    const wedding = await this.wedding(uniqueId, userId);
+    if (!wedding.allowed) return { allowed: false, tables: [] };
+    const tables = await this.prismaService.invitationSeatingTable.findMany({
+      where: { invitationId: wedding.id },
+      orderBy: [{ order: 'asc' }, { id: 'asc' }],
+      include: {
+        InvitationSeatAssignment: {
+          include: { InvitationRSVP: { select: RSVP_SELECT } },
+        },
+      },
+    });
+    return {
+      allowed: true,
+      tables: tables.map((table) => ({
+        id: table.id,
+        name: table.name,
+        shape: table.shape,
+        capacity: table.capacity,
+        order: table.order ?? 0,
+        seats: table.InvitationSeatAssignment.flatMap((seat) => {
+          if (
+            seat.rsvpId == null ||
+            seat.personIndex == null ||
+            seat.seatNumber == null ||
+            !seat.InvitationRSVP ||
+            seat.seatNumber < 1 ||
+            seat.seatNumber > table.capacity ||
+            seat.personIndex >= personCount(seat.InvitationRSVP)
+          ) {
+            return [];
+          }
+          return [
+            {
+              seatNumber: seat.seatNumber,
+              rsvpId: seat.rsvpId,
+              personIndex: seat.personIndex,
+            },
+          ];
+        }).sort((a, b) => a.seatNumber - b.seatNumber),
+      })),
+    };
+  }
+
+  async assign(
+    uniqueId: string,
+    userId: number,
+    tableId: number,
+    body: AssignSeatDto,
+  ): Promise<{ assigned: true }> {
+    const wedding = await this.writable(uniqueId, userId);
+    const { rsvpId, personIndex, seatNumber } = body;
+    try {
+      await this.prismaService.$transaction(async (tx) => {
+        const table = await tx.invitationSeatingTable.findFirst({
+          where: { id: tableId, invitationId: wedding.id },
+          select: { id: true, capacity: true },
+        });
+        if (!table) throw new NotFoundException('Table not found.');
+        if (seatNumber > table.capacity) {
+          throw new BadRequestException('That seat does not exist.');
+        }
+
+        const rsvp = await tx.invitationRSVP.findFirst({
+          where: { id: rsvpId, invitationId: wedding.id },
+          select: RSVP_SELECT,
+        });
+        if (!rsvp) throw new NotFoundException('Guest not found.');
+        if (personIndex >= personCount(rsvp)) {
+          throw new BadRequestException(
+            'Only guests who are attending can be seated.',
+          );
+        }
+
+        const mine = await tx.invitationSeatAssignment.findFirst({
+          where: { rsvpId, personIndex },
+        });
+        const occupant = await tx.invitationSeatAssignment.findFirst({
+          where: { seatingTableId: tableId, seatNumber },
+        });
+        if (occupant && mine && occupant.id === mine.id) return;
+
+        if (mine) {
+          await tx.invitationSeatAssignment.delete({ where: { id: mine.id } });
+        }
+        if (occupant) {
+          await tx.invitationSeatAssignment.delete({
+            where: { id: occupant.id },
+          });
+        }
+        await tx.invitationSeatAssignment.create({
+          data: { seatingTableId: tableId, seatNumber, rsvpId, personIndex },
+        });
+        if (mine && occupant && occupant.rsvpId != null) {
+          await tx.invitationSeatAssignment.create({
+            data: {
+              seatingTableId: mine.seatingTableId,
+              seatNumber: mine.seatNumber,
+              rsvpId: occupant.rsvpId,
+              personIndex: occupant.personIndex,
+            },
+          });
+        }
+      });
+    } catch (error) {
+      if ((error as { code?: string })?.code === 'P2002') {
+        throw new ConflictException(
+          'That seat was just taken. Please try again.',
+        );
+      }
+      throw error;
+    }
+    return { assigned: true };
+  }
+
+  async unassign(
+    uniqueId: string,
+    userId: number,
+    rsvpId: number,
+    personIndex: number,
+  ): Promise<{ unassigned: true }> {
+    const wedding = await this.writable(uniqueId, userId);
+    const rsvp = await this.prismaService.invitationRSVP.findFirst({
+      where: { id: rsvpId, invitationId: wedding.id },
+      select: { id: true },
+    });
+    if (!rsvp) throw new NotFoundException('Guest not found.');
+    await this.prismaService.invitationSeatAssignment.deleteMany({
+      where: { rsvpId, personIndex },
+    });
+    return { unassigned: true };
   }
 }

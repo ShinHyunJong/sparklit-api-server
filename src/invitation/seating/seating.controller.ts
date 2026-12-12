@@ -2,7 +2,9 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   Param,
+  ParseIntPipe,
   Post,
   Put,
   Req,
@@ -10,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/guards/jwt-auth.guard';
 import {
+  AssignSeatDto,
   CreateSeatingTableDto,
   OrderSeatingTablesDto,
   UpdateSeatingTableDto,
@@ -20,6 +23,11 @@ import { SeatingService } from './seating.service';
 @UseGuards(JwtAuthGuard)
 export class SeatingController {
   constructor(private readonly seatingService: SeatingService) {}
+
+  @Get(':uniqueId/seating-tables')
+  list(@Param('uniqueId') uniqueId: string, @Req() req) {
+    return this.seatingService.list(uniqueId, req.user.id);
+  }
 
   @Post(':uniqueId/seating-tables')
   createTable(
@@ -62,5 +70,30 @@ export class SeatingController {
     @Req() req,
   ) {
     return this.seatingService.deleteTable(uniqueId, req.user.id, Number(id));
+  }
+
+  @Post(':uniqueId/seating-tables/:id/assign')
+  assign(
+    @Param('uniqueId') uniqueId: string,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: AssignSeatDto,
+    @Req() req,
+  ) {
+    return this.seatingService.assign(uniqueId, req.user.id, id, body);
+  }
+
+  @Delete(':uniqueId/seating-tables/assign/:rsvpId/:personIndex')
+  unassign(
+    @Param('uniqueId') uniqueId: string,
+    @Param('rsvpId', ParseIntPipe) rsvpId: number,
+    @Param('personIndex', ParseIntPipe) personIndex: number,
+    @Req() req,
+  ) {
+    return this.seatingService.unassign(
+      uniqueId,
+      req.user.id,
+      rsvpId,
+      personIndex,
+    );
   }
 }
