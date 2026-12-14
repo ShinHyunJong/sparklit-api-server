@@ -27,6 +27,9 @@ export type TableView = {
   shape: string;
   capacity: number;
   order: number;
+  /** Place in the Layout view; null until the couple places the table. */
+  posX: number | null;
+  posY: number | null;
   seats: SeatView[];
 };
 
@@ -177,6 +180,36 @@ export class SeatingService {
     return { ordered: true };
   }
 
+  /**
+   * Saves where tables sit in the Layout view. Any subset of the wedding's
+   * tables may be given; a table that is not the wedding's (or is given
+   * twice) fails the whole request.
+   */
+  async moveTables(
+    uniqueId: string,
+    userId: number,
+    positions: { id: number; posX: number; posY: number }[],
+  ): Promise<{ moved: number }> {
+    const wedding = await this.writable(uniqueId, userId);
+    const ids = positions.map((p) => p.id);
+    const tables = await this.prismaService.invitationSeatingTable.findMany({
+      where: { invitationId: wedding.id, id: { in: ids } },
+      select: { id: true },
+    });
+    if (new Set(ids).size !== ids.length || tables.length !== ids.length) {
+      throw new BadRequestException('Table list is out of date.');
+    }
+    await this.prismaService.$transaction(
+      positions.map(({ id, posX, posY }) =>
+        this.prismaService.invitationSeatingTable.update({
+          where: { id },
+          data: { posX, posY },
+        }),
+      ),
+    );
+    return { moved: positions.length };
+  }
+
   async deleteTable(
     uniqueId: string,
     userId: number,
@@ -217,6 +250,8 @@ export class SeatingService {
         shape: table.shape,
         capacity: table.capacity,
         order: table.order ?? 0,
+        posX: table.posX,
+        posY: table.posY,
         seats: table.InvitationSeatAssignment.flatMap((seat) => {
           if (
             seat.rsvpId == null ||

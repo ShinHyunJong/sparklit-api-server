@@ -156,6 +156,45 @@ describe('SeatingService tables', () => {
     ]);
   });
 
+  it("moving saves each table's position, for the wedding's tables only", async () => {
+    fakePrisma.invitationSeatingTable.findMany.mockResolvedValue([
+      { id: 1 },
+      { id: 2 },
+    ]);
+    await expect(
+      service.moveTables('u', 1, [
+        { id: 1, posX: 10, posY: -20 },
+        { id: 2, posX: 0, posY: 0 },
+      ]),
+    ).resolves.toEqual({ moved: 2 });
+    expect(
+      fakePrisma.invitationSeatingTable.findMany.mock.calls[0][0].where,
+    ).toEqual({ invitationId: expect.any(Number), id: { in: [1, 2] } });
+    expect(
+      fakePrisma.invitationSeatingTable.update.mock.calls.map((c) => c[0]),
+    ).toEqual([
+      { where: { id: 1 }, data: { posX: 10, posY: -20 } },
+      { where: { id: 2 }, data: { posX: 0, posY: 0 } },
+    ]);
+  });
+
+  it("moving another wedding's table, or one table twice, saves nothing", async () => {
+    fakePrisma.invitationSeatingTable.findMany.mockResolvedValue([{ id: 1 }]);
+    await expect(
+      service.moveTables('u', 1, [
+        { id: 1, posX: 1, posY: 1 },
+        { id: 99, posX: 1, posY: 1 },
+      ]),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      service.moveTables('u', 1, [
+        { id: 1, posX: 1, posY: 1 },
+        { id: 1, posX: 2, posY: 2 },
+      ]),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(fakePrisma.invitationSeatingTable.update).not.toHaveBeenCalled();
+  });
+
   it("deleting another wedding's table is a 404", async () => {
     fakePrisma.invitationSeatingTable.findFirst.mockResolvedValue(null);
     await expect(service.deleteTable('u', 1, 99)).rejects.toBeInstanceOf(

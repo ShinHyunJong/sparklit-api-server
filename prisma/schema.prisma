@@ -500,6 +500,8 @@ model InvitationSeatingTable {
   capacity                 Int                        @default(10) @db.UnsignedInt
   shape                    String                     @default("round") @db.VarChar(10)
   order                    Int?                       @default(0) @db.UnsignedInt
+  posX                     Int?
+  posY                     Int?
   createdAt                DateTime?                  @default(now()) @db.DateTime(0)
   updatedAt                DateTime?                  @default(now()) @db.DateTime(0)
   InvitationSeatAssignment InvitationSeatAssignment[]

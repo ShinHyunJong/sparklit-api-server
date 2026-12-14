@@ -33,9 +33,9 @@ describe('personCount', () => {
 
 describe('companionNames', () => {
   it('joins structured companion names', () => {
-    expect(companionNames(rsvp({ companionList: people('Ana Cruz') }))).toEqual([
-      'Ana Cruz',
-    ]);
+    expect(companionNames(rsvp({ companionList: people('Ana Cruz') }))).toEqual(
+      ['Ana Cruz'],
+    );
   });
   it('falls back to the serialized guestNameList', () => {
     expect(

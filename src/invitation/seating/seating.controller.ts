@@ -14,6 +14,7 @@ import { JwtAuthGuard } from 'src/guards/jwt-auth.guard';
 import {
   AssignSeatDto,
   CreateSeatingTableDto,
+  MoveSeatingTablesDto,
   OrderSeatingTablesDto,
   UpdateSeatingTableDto,
 } from './seating.dto';
@@ -46,6 +47,20 @@ export class SeatingController {
     @Req() req,
   ) {
     return this.seatingService.orderTables(uniqueId, req.user.id, body.ids);
+  }
+
+  // Also before ':id'. Where tables sit in the Layout view.
+  @Put(':uniqueId/seating-tables/positions')
+  moveTables(
+    @Param('uniqueId') uniqueId: string,
+    @Body() body: MoveSeatingTablesDto,
+    @Req() req,
+  ) {
+    return this.seatingService.moveTables(
+      uniqueId,
+      req.user.id,
+      body.positions,
+    );
   }
 
   @Put(':uniqueId/seating-tables/:id')
