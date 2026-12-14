@@ -110,8 +110,10 @@ export class PlacesService {
     });
   }
 
+  // deleteMany: deleting a row that is already gone (double tap, second tab)
+  // is a no-op, not a 500.
   async deletePlaceTime(timeId: number) {
-    return this.prismaService.invitationPlaceTime.delete({
+    return this.prismaService.invitationPlaceTime.deleteMany({
       where: {
         id: timeId,
       },
@@ -135,7 +137,7 @@ export class PlacesService {
   }
 
   async deletePlace(placeId: number) {
-    return this.prismaService.invitationPlace.delete({
+    return this.prismaService.invitationPlace.deleteMany({
       where: {
         id: placeId,
       },

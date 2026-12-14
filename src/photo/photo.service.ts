@@ -116,9 +116,12 @@ export class PhotoService {
       const croppedKey = `invitations/${invitationId}/photos/cropped/${croppedName}.${croppedExtension}`;
       const thumbKey = `invitations/${invitationId}/photos/thumbnail/${thumbnailName}.${thumbnailExtension}`;
 
-      await upload2S3(originalKey, originalFile.buffer);
-      await upload2S3(croppedKey, croppedFile.buffer);
-      await upload2S3(thumbKey, thumbnailFile.buffer);
+      // The three files of one photo are independent: send them together.
+      await Promise.all([
+        upload2S3(originalKey, originalFile.buffer),
+        upload2S3(croppedKey, croppedFile.buffer),
+        upload2S3(thumbKey, thumbnailFile.buffer),
+      ]);
 
       const lastItem = await this.prismaService.invitationPhoto.findMany({
         where: { invitationId: invitationId },
@@ -244,12 +247,16 @@ export class PhotoService {
       where: { id: photoId },
     });
     if (photo) {
-      await deleteFromS3(photo.originalKey);
-      await deleteFromS3(photo.croppedKey);
-      await deleteFromS3(photo.thumbKey);
+      // Row first: a reader must never be handed a photo whose files are
+      // already gone (the editor downloads every listed photo).
       await this.prismaService.invitationPhoto.delete({
         where: { id: photoId },
       });
+      await Promise.all([
+        deleteFromS3(photo.originalKey),
+        deleteFromS3(photo.croppedKey),
+        deleteFromS3(photo.thumbKey),
+      ]);
     }
   }
 }
