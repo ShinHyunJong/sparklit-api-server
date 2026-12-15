@@ -145,4 +145,30 @@ describe('InvitationService.updateOpening', () => {
       }),
     );
   });
+
+  it('stores the opening type', async () => {
+    await service.updateOpening('uid-1', 42, {
+      openingEnabled: true,
+      openingStyle: { type: 'envelope' },
+    });
+
+    expect(fakePrisma.invitation.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ openingStyle: { type: 'envelope' } }),
+      }),
+    );
+  });
+
+  it('drops an unknown opening type', async () => {
+    await service.updateOpening('uid-1', 42, {
+      openingEnabled: true,
+      openingStyle: { type: 'fireworks', textAlign: 'left' },
+    });
+
+    expect(fakePrisma.invitation.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ openingStyle: { textAlign: 'left' } }),
+      }),
+    );
+  });
 });

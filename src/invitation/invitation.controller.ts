@@ -405,6 +405,7 @@ export class InvitationController {
       openingText2?: string | null;
       openingText3?: string | null;
       openingStyle?: {
+        type?: string;
         textColor?: string;
         fontScale?: string;
         textAlign?: string;

@@ -1517,6 +1517,7 @@ export class InvitationService {
       openingText2?: string | null;
       openingText3?: string | null;
       openingStyle?: {
+        type?: string;
         textColor?: string;
         fontScale?: string;
         textAlign?: string;
@@ -1562,6 +1563,7 @@ export class InvitationService {
    */
   private normalizeOpeningStyle(
     style?: {
+      type?: string;
       textColor?: string;
       fontScale?: string;
       textAlign?: string;
@@ -1570,10 +1572,15 @@ export class InvitationService {
     if (!style || typeof style !== 'object') return Prisma.JsonNull;
 
     const normalized: {
+      type?: string;
       textColor?: string;
       fontScale?: string;
       textAlign?: string;
     } = {};
+    // Which opening plays. Omitted = the original photo slideshow.
+    if (typeof style.type === 'string' && ['photos', 'envelope'].includes(style.type)) {
+      normalized.type = style.type;
+    }
     if (
       typeof style.textColor === 'string' &&
       /^#[0-9a-f]{6}$/i.test(style.textColor.trim())
