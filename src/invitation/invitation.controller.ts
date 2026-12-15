@@ -406,6 +406,9 @@ export class InvitationController {
       openingText3?: string | null;
       openingStyle?: {
         type?: string;
+        envelopeColor?: string;
+        sealColor?: string;
+        sealText?: string;
         textColor?: string;
         fontScale?: string;
         textAlign?: string;

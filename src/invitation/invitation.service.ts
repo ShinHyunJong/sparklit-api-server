@@ -1518,6 +1518,9 @@ export class InvitationService {
       openingText3?: string | null;
       openingStyle?: {
         type?: string;
+        envelopeColor?: string;
+        sealColor?: string;
+        sealText?: string;
         textColor?: string;
         fontScale?: string;
         textAlign?: string;
@@ -1564,6 +1567,9 @@ export class InvitationService {
   private normalizeOpeningStyle(
     style?: {
       type?: string;
+      envelopeColor?: string;
+      sealColor?: string;
+      sealText?: string;
       textColor?: string;
       fontScale?: string;
       textAlign?: string;
@@ -1573,6 +1579,9 @@ export class InvitationService {
 
     const normalized: {
       type?: string;
+      envelopeColor?: string;
+      sealColor?: string;
+      sealText?: string;
       textColor?: string;
       fontScale?: string;
       textAlign?: string;
@@ -1580,6 +1589,16 @@ export class InvitationService {
     // Which opening plays. Omitted = the original photo slideshow.
     if (typeof style.type === 'string' && ['photos', 'envelope'].includes(style.type)) {
       normalized.type = style.type;
+    }
+    // Envelope opening: paper color, wax seal color and the seal's letters.
+    for (const key of ['envelopeColor', 'sealColor'] as const) {
+      const value = style[key];
+      if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value.trim())) {
+        normalized[key] = value.trim().toLowerCase();
+      }
+    }
+    if (typeof style.sealText === 'string' && style.sealText.trim()) {
+      normalized.sealText = style.sealText.trim().slice(0, 4);
     }
     if (
       typeof style.textColor === 'string' &&

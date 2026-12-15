@@ -171,4 +171,46 @@ describe('InvitationService.updateOpening', () => {
       }),
     );
   });
+
+  it('stores the envelope colors and seal letters', async () => {
+    await service.updateOpening('uid-1', 42, {
+      openingEnabled: true,
+      openingStyle: {
+        type: 'envelope',
+        envelopeColor: '#E9D8DC',
+        sealColor: ' #c2687a ',
+        sealText: '  J&A ',
+      },
+    });
+
+    expect(fakePrisma.invitation.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          openingStyle: {
+            type: 'envelope',
+            envelopeColor: '#e9d8dc',
+            sealColor: '#c2687a',
+            sealText: 'J&A',
+          },
+        }),
+      }),
+    );
+  });
+
+  it('drops bad envelope colors and cuts seal letters to 4 characters', async () => {
+    await service.updateOpening('uid-1', 42, {
+      openingEnabled: true,
+      openingStyle: {
+        envelopeColor: 'pink',
+        sealColor: '#12345',
+        sealText: 'JERICK',
+      },
+    });
+
+    expect(fakePrisma.invitation.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ openingStyle: { sealText: 'JERI' } }),
+      }),
+    );
+  });
 });
