@@ -29489,6 +29489,7 @@ export namespace Prisma {
     order: number | null
     posX: number | null
     posY: number | null
+    rotation: number | null
   }
 
   export type InvitationSeatingTableSumAggregateOutputType = {
@@ -29498,6 +29499,7 @@ export namespace Prisma {
     order: number | null
     posX: number | null
     posY: number | null
+    rotation: number | null
   }
 
   export type InvitationSeatingTableMinAggregateOutputType = {
@@ -29509,6 +29511,7 @@ export namespace Prisma {
     order: number | null
     posX: number | null
     posY: number | null
+    rotation: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -29522,6 +29525,7 @@ export namespace Prisma {
     order: number | null
     posX: number | null
     posY: number | null
+    rotation: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -29535,6 +29539,7 @@ export namespace Prisma {
     order: number
     posX: number
     posY: number
+    rotation: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -29548,6 +29553,7 @@ export namespace Prisma {
     order?: true
     posX?: true
     posY?: true
+    rotation?: true
   }
 
   export type InvitationSeatingTableSumAggregateInputType = {
@@ -29557,6 +29563,7 @@ export namespace Prisma {
     order?: true
     posX?: true
     posY?: true
+    rotation?: true
   }
 
   export type InvitationSeatingTableMinAggregateInputType = {
@@ -29568,6 +29575,7 @@ export namespace Prisma {
     order?: true
     posX?: true
     posY?: true
+    rotation?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -29581,6 +29589,7 @@ export namespace Prisma {
     order?: true
     posX?: true
     posY?: true
+    rotation?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -29594,6 +29603,7 @@ export namespace Prisma {
     order?: true
     posX?: true
     posY?: true
+    rotation?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -29694,6 +29704,7 @@ export namespace Prisma {
     order: number | null
     posX: number | null
     posY: number | null
+    rotation: number
     createdAt: Date | null
     updatedAt: Date | null
     _count: InvitationSeatingTableCountAggregateOutputType | null
@@ -29726,6 +29737,7 @@ export namespace Prisma {
     order?: boolean
     posX?: boolean
     posY?: boolean
+    rotation?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     InvitationSeatAssignment?: boolean | InvitationSeatingTable$InvitationSeatAssignmentArgs<ExtArgs>
@@ -29744,11 +29756,12 @@ export namespace Prisma {
     order?: boolean
     posX?: boolean
     posY?: boolean
+    rotation?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type InvitationSeatingTableOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invitationId" | "name" | "capacity" | "shape" | "order" | "posX" | "posY" | "createdAt" | "updatedAt", ExtArgs["result"]["invitationSeatingTable"]>
+  export type InvitationSeatingTableOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invitationId" | "name" | "capacity" | "shape" | "order" | "posX" | "posY" | "rotation" | "createdAt" | "updatedAt", ExtArgs["result"]["invitationSeatingTable"]>
   export type InvitationSeatingTableInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     InvitationSeatAssignment?: boolean | InvitationSeatingTable$InvitationSeatAssignmentArgs<ExtArgs>
     Invitation?: boolean | InvitationDefaultArgs<ExtArgs>
@@ -29770,6 +29783,7 @@ export namespace Prisma {
       order: number | null
       posX: number | null
       posY: number | null
+      rotation: number
       createdAt: Date | null
       updatedAt: Date | null
     }, ExtArgs["result"]["invitationSeatingTable"]>
@@ -30151,6 +30165,7 @@ export namespace Prisma {
     readonly order: FieldRef<"InvitationSeatingTable", 'Int'>
     readonly posX: FieldRef<"InvitationSeatingTable", 'Int'>
     readonly posY: FieldRef<"InvitationSeatingTable", 'Int'>
+    readonly rotation: FieldRef<"InvitationSeatingTable", 'Int'>
     readonly createdAt: FieldRef<"InvitationSeatingTable", 'DateTime'>
     readonly updatedAt: FieldRef<"InvitationSeatingTable", 'DateTime'>
   }
@@ -32030,6 +32045,7 @@ export namespace Prisma {
     order: 'order',
     posX: 'posX',
     posY: 'posY',
+    rotation: 'rotation',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -34814,6 +34830,7 @@ export namespace Prisma {
     order?: IntNullableFilter<"InvitationSeatingTable"> | number | null
     posX?: IntNullableFilter<"InvitationSeatingTable"> | number | null
     posY?: IntNullableFilter<"InvitationSeatingTable"> | number | null
+    rotation?: IntFilter<"InvitationSeatingTable"> | number
     createdAt?: DateTimeNullableFilter<"InvitationSeatingTable"> | Date | string | null
     updatedAt?: DateTimeNullableFilter<"InvitationSeatingTable"> | Date | string | null
     InvitationSeatAssignment?: InvitationSeatAssignmentListRelationFilter
@@ -34829,6 +34846,7 @@ export namespace Prisma {
     order?: SortOrderInput | SortOrder
     posX?: SortOrderInput | SortOrder
     posY?: SortOrderInput | SortOrder
+    rotation?: SortOrder
     createdAt?: SortOrderInput | SortOrder
     updatedAt?: SortOrderInput | SortOrder
     InvitationSeatAssignment?: InvitationSeatAssignmentOrderByRelationAggregateInput
@@ -34848,6 +34866,7 @@ export namespace Prisma {
     order?: IntNullableFilter<"InvitationSeatingTable"> | number | null
     posX?: IntNullableFilter<"InvitationSeatingTable"> | number | null
     posY?: IntNullableFilter<"InvitationSeatingTable"> | number | null
+    rotation?: IntFilter<"InvitationSeatingTable"> | number
     createdAt?: DateTimeNullableFilter<"InvitationSeatingTable"> | Date | string | null
     updatedAt?: DateTimeNullableFilter<"InvitationSeatingTable"> | Date | string | null
     InvitationSeatAssignment?: InvitationSeatAssignmentListRelationFilter
@@ -34863,6 +34882,7 @@ export namespace Prisma {
     order?: SortOrderInput | SortOrder
     posX?: SortOrderInput | SortOrder
     posY?: SortOrderInput | SortOrder
+    rotation?: SortOrder
     createdAt?: SortOrderInput | SortOrder
     updatedAt?: SortOrderInput | SortOrder
     _count?: InvitationSeatingTableCountOrderByAggregateInput
@@ -34884,6 +34904,7 @@ export namespace Prisma {
     order?: IntNullableWithAggregatesFilter<"InvitationSeatingTable"> | number | null
     posX?: IntNullableWithAggregatesFilter<"InvitationSeatingTable"> | number | null
     posY?: IntNullableWithAggregatesFilter<"InvitationSeatingTable"> | number | null
+    rotation?: IntWithAggregatesFilter<"InvitationSeatingTable"> | number
     createdAt?: DateTimeNullableWithAggregatesFilter<"InvitationSeatingTable"> | Date | string | null
     updatedAt?: DateTimeNullableWithAggregatesFilter<"InvitationSeatingTable"> | Date | string | null
   }
@@ -37516,6 +37537,7 @@ export namespace Prisma {
     order?: number | null
     posX?: number | null
     posY?: number | null
+    rotation?: number
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
     InvitationSeatAssignment?: InvitationSeatAssignmentCreateNestedManyWithoutInvitationSeatingTableInput
@@ -37531,6 +37553,7 @@ export namespace Prisma {
     order?: number | null
     posX?: number | null
     posY?: number | null
+    rotation?: number
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedCreateNestedManyWithoutInvitationSeatingTableInput
@@ -37543,6 +37566,7 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     posX?: NullableIntFieldUpdateOperationsInput | number | null
     posY?: NullableIntFieldUpdateOperationsInput | number | null
+    rotation?: IntFieldUpdateOperationsInput | number
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     InvitationSeatAssignment?: InvitationSeatAssignmentUpdateManyWithoutInvitationSeatingTableNestedInput
@@ -37558,6 +37582,7 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     posX?: NullableIntFieldUpdateOperationsInput | number | null
     posY?: NullableIntFieldUpdateOperationsInput | number | null
+    rotation?: IntFieldUpdateOperationsInput | number
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedUpdateManyWithoutInvitationSeatingTableNestedInput
@@ -37572,6 +37597,7 @@ export namespace Prisma {
     order?: number | null
     posX?: number | null
     posY?: number | null
+    rotation?: number
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
   }
@@ -37583,6 +37609,7 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     posX?: NullableIntFieldUpdateOperationsInput | number | null
     posY?: NullableIntFieldUpdateOperationsInput | number | null
+    rotation?: IntFieldUpdateOperationsInput | number
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -37596,6 +37623,7 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     posX?: NullableIntFieldUpdateOperationsInput | number | null
     posY?: NullableIntFieldUpdateOperationsInput | number | null
+    rotation?: IntFieldUpdateOperationsInput | number
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -39880,6 +39908,7 @@ export namespace Prisma {
     order?: SortOrder
     posX?: SortOrder
     posY?: SortOrder
+    rotation?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -39891,6 +39920,7 @@ export namespace Prisma {
     order?: SortOrder
     posX?: SortOrder
     posY?: SortOrder
+    rotation?: SortOrder
   }
 
   export type InvitationSeatingTableMaxOrderByAggregateInput = {
@@ -39902,6 +39932,7 @@ export namespace Prisma {
     order?: SortOrder
     posX?: SortOrder
     posY?: SortOrder
+    rotation?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -39915,6 +39946,7 @@ export namespace Prisma {
     order?: SortOrder
     posX?: SortOrder
     posY?: SortOrder
+    rotation?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -39926,6 +39958,7 @@ export namespace Prisma {
     order?: SortOrder
     posX?: SortOrder
     posY?: SortOrder
+    rotation?: SortOrder
   }
 
   export type EnumInvitationPaymentMethod_typeFilter<$PrismaModel = never> = {
@@ -42875,6 +42908,7 @@ export namespace Prisma {
     order?: number | null
     posX?: number | null
     posY?: number | null
+    rotation?: number
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
     InvitationSeatAssignment?: InvitationSeatAssignmentCreateNestedManyWithoutInvitationSeatingTableInput
@@ -42888,6 +42922,7 @@ export namespace Prisma {
     order?: number | null
     posX?: number | null
     posY?: number | null
+    rotation?: number
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedCreateNestedManyWithoutInvitationSeatingTableInput
@@ -43403,6 +43438,7 @@ export namespace Prisma {
     order?: IntNullableFilter<"InvitationSeatingTable"> | number | null
     posX?: IntNullableFilter<"InvitationSeatingTable"> | number | null
     posY?: IntNullableFilter<"InvitationSeatingTable"> | number | null
+    rotation?: IntFilter<"InvitationSeatingTable"> | number
     createdAt?: DateTimeNullableFilter<"InvitationSeatingTable"> | Date | string | null
     updatedAt?: DateTimeNullableFilter<"InvitationSeatingTable"> | Date | string | null
   }
@@ -50296,6 +50332,7 @@ export namespace Prisma {
     order?: number | null
     posX?: number | null
     posY?: number | null
+    rotation?: number
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
     Invitation: InvitationCreateNestedOneWithoutInvitationSeatingTableInput
@@ -50310,6 +50347,7 @@ export namespace Prisma {
     order?: number | null
     posX?: number | null
     posY?: number | null
+    rotation?: number
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
   }
@@ -50453,6 +50491,7 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     posX?: NullableIntFieldUpdateOperationsInput | number | null
     posY?: NullableIntFieldUpdateOperationsInput | number | null
+    rotation?: IntFieldUpdateOperationsInput | number
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     Invitation?: InvitationUpdateOneRequiredWithoutInvitationSeatingTableNestedInput
@@ -50467,6 +50506,7 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     posX?: NullableIntFieldUpdateOperationsInput | number | null
     posY?: NullableIntFieldUpdateOperationsInput | number | null
+    rotation?: IntFieldUpdateOperationsInput | number
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -51994,6 +52034,7 @@ export namespace Prisma {
     order?: number | null
     posX?: number | null
     posY?: number | null
+    rotation?: number
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
   }
@@ -52472,6 +52513,7 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     posX?: NullableIntFieldUpdateOperationsInput | number | null
     posY?: NullableIntFieldUpdateOperationsInput | number | null
+    rotation?: IntFieldUpdateOperationsInput | number
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     InvitationSeatAssignment?: InvitationSeatAssignmentUpdateManyWithoutInvitationSeatingTableNestedInput
@@ -52485,6 +52527,7 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     posX?: NullableIntFieldUpdateOperationsInput | number | null
     posY?: NullableIntFieldUpdateOperationsInput | number | null
+    rotation?: IntFieldUpdateOperationsInput | number
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     InvitationSeatAssignment?: InvitationSeatAssignmentUncheckedUpdateManyWithoutInvitationSeatingTableNestedInput
@@ -52498,6 +52541,7 @@ export namespace Prisma {
     order?: NullableIntFieldUpdateOperationsInput | number | null
     posX?: NullableIntFieldUpdateOperationsInput | number | null
     posY?: NullableIntFieldUpdateOperationsInput | number | null
+    rotation?: IntFieldUpdateOperationsInput | number
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }

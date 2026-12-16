@@ -201,4 +201,58 @@ describe('SeatingService tables', () => {
       NotFoundException,
     );
   });
+
+  it('a stage is stored without seats, where it was put', async () => {
+    await service.createTable('u', 1, {
+      name: 'Stage',
+      shape: 'stage',
+      capacity: 8,
+      posX: 120,
+      posY: -140,
+    });
+    expect(fakePrisma.invitationSeatingTable.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        name: 'Stage',
+        shape: 'stage',
+        capacity: 0,
+        posX: 120,
+        posY: -140,
+      }),
+    });
+  });
+
+  it('a stage cannot be given seats later', async () => {
+    fakePrisma.invitationSeatingTable.findFirst.mockResolvedValue({
+      id: 4,
+      invitationId: 1,
+      shape: 'stage',
+      capacity: 0,
+    });
+    await expect(
+      service.updateTable('u', 1, 4, { capacity: 5 }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      service.updateTable('u', 1, 4, { shape: 'round' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(fakePrisma.invitationSeatingTable.update).not.toHaveBeenCalled();
+  });
+
+  it('saves the direction when given, and leaves it alone otherwise', async () => {
+    fakePrisma.invitationSeatingTable.findMany.mockResolvedValue([
+      { id: 4 },
+      { id: 5 },
+    ]);
+    await service.moveTables('u', 1, [
+      { id: 4, posX: 1, posY: 2, rotation: 45 },
+      { id: 5, posX: 3, posY: 4 },
+    ]);
+    expect(fakePrisma.invitationSeatingTable.update).toHaveBeenCalledWith({
+      where: { id: 4 },
+      data: { posX: 1, posY: 2, rotation: 45 },
+    });
+    expect(fakePrisma.invitationSeatingTable.update).toHaveBeenCalledWith({
+      where: { id: 5 },
+      data: { posX: 3, posY: 4 },
+    });
+  });
 });

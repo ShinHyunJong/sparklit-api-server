@@ -10,6 +10,7 @@ import { BILLING_SELECT } from '../sub/sub.helper';
 import {
   AssignSeatDto,
   CreateSeatingTableDto,
+  isFixture,
   UpdateSeatingTableDto,
 } from './seating.dto';
 import { personCount } from './seat-people';
@@ -30,6 +31,8 @@ export type TableView = {
   /** Place in the Layout view; null until the couple places the table. */
   posX: number | null;
   posY: number | null;
+  /** Degrees clockwise. */
+  rotation: number;
   seats: SeatView[];
 };
 
@@ -99,7 +102,9 @@ export class SeatingService {
         invitationId: wedding.id,
         name,
         shape: body.shape,
-        capacity: body.capacity,
+        capacity: isFixture(body.shape) ? 0 : body.capacity,
+        ...(body.posX !== undefined && { posX: body.posX }),
+        ...(body.posY !== undefined && { posY: body.posY }),
         order: (last._max.order ?? -1) + 1,
       },
     });
@@ -116,6 +121,13 @@ export class SeatingService {
       where: { id: tableId, invitationId: wedding.id },
     });
     if (!table) throw new NotFoundException('Table not found');
+
+    if (
+      isFixture(table.shape) &&
+      (body.shape !== undefined || body.capacity !== undefined)
+    ) {
+      throw new BadRequestException('This item has no seats.');
+    }
 
     const data: { name?: string; shape?: string; capacity?: number } = {};
     if (body.name !== undefined) data.name = this.cleanName(body.name);
@@ -181,14 +193,20 @@ export class SeatingService {
   }
 
   /**
-   * Saves where tables sit in the Layout view. Any subset of the wedding's
+   * Saves where tables sit in the Layout view and, when given, which way
+   * they face. Any subset of the wedding's
    * tables may be given; a table that is not the wedding's (or is given
    * twice) fails the whole request.
    */
   async moveTables(
     uniqueId: string,
     userId: number,
-    positions: { id: number; posX: number; posY: number }[],
+    positions: {
+      id: number;
+      posX: number;
+      posY: number;
+      rotation?: number;
+    }[],
   ): Promise<{ moved: number }> {
     const wedding = await this.writable(uniqueId, userId);
     const ids = positions.map((p) => p.id);
@@ -200,10 +218,10 @@ export class SeatingService {
       throw new BadRequestException('Table list is out of date.');
     }
     await this.prismaService.$transaction(
-      positions.map(({ id, posX, posY }) =>
+      positions.map(({ id, posX, posY, rotation }) =>
         this.prismaService.invitationSeatingTable.update({
           where: { id },
-          data: { posX, posY },
+          data: { posX, posY, ...(rotation !== undefined && { rotation }) },
         }),
       ),
     );
@@ -252,6 +270,7 @@ export class SeatingService {
         order: table.order ?? 0,
         posX: table.posX,
         posY: table.posY,
+        rotation: table.rotation,
         seats: table.InvitationSeatAssignment.flatMap((seat) => {
           if (
             seat.rsvpId == null ||

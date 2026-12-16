@@ -489,6 +489,7 @@ exports.Prisma.InvitationSeatingTableScalarFieldEnum = {
   order: 'order',
   posX: 'posX',
   posY: 'posY',
+  rotation: 'rotation',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

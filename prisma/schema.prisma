@@ -502,6 +502,7 @@ model InvitationSeatingTable {
   order                    Int?                       @default(0) @db.UnsignedInt
   posX                     Int?
   posY                     Int?
+  rotation                 Int                        @default(0)
   createdAt                DateTime?                  @default(now()) @db.DateTime(0)
   updatedAt                DateTime?                  @default(now()) @db.DateTime(0)
   InvitationSeatAssignment InvitationSeatAssignment[]
